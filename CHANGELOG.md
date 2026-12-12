@@ -8,7 +8,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/). El
 
 ### Añadido
 
-- Nada todavía. La implementación comienza según el [Roadmap](docs/ROADMAP.md).
+- `.python-version` fija Python 3.12 para el backend, alineado con la documentación. El Python del sistema (3.15) no se modifica.
+- Nada más todavía. La implementación comienza según el [Roadmap](docs/ROADMAP.md).
 
 ---
 
