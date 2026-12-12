@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stride — Hola mundo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="card">
+      <p class="eyebrow">Stride · scaffold</p>
+      <h1>Hola mundo</h1>
+      <p class="lede">
+        La base del backend ya está en pie. El buscador visual de calzado llega después.
+      </p>
+      <a class="link" href="{{ url_for('health.health') }}">Ver estado de la API</a>
+    </main>
+  </body>
+</html>

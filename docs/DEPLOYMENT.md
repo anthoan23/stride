@@ -50,6 +50,8 @@ volumes:
 
 ### 2.3 Comandos previstos
 
+> **Estado actual:** el scaffold del backend ya corre con `cd backend && uv sync && uv run flask --app app run --port 8000`. Los comandos `make` de abajo son el objetivo del MVP.
+
 ```bash
 make up          # levanta Qdrant + API
 make ingest      # descarga y indexa el catálogo

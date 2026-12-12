@@ -1,6 +1,6 @@
 # API
 
-- **Estado:** planificación
+- **Estado:** scaffold parcial (home y `/api/health`)
 - **Última actualización:** 2026-12-12
 - **Base URL:** `http://localhost:8000/api` en desarrollo
 - **Formato:** JSON UTF-8
@@ -60,6 +60,8 @@
   "uptime_s": 3600
 }
 ```
+
+> **Scaffold actual:** `GET /api/health` devuelve `status`, `service`, `version` y `env`. Los bloques `qdrant` y `model` se añadirán cuando existan esas dependencias.
 
 Códigos:
 

@@ -8,8 +8,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/). El
 
 ### Añadido
 
+- Scaffold del backend con Flask 3: app factory, blueprints de páginas y salud, y configuración por entorno.
+- Página “Hola mundo” en `backend/app/templates/index.html` con estilos base.
+- Endpoint `GET /api/health`.
+- Entorno virtual gestionado por `uv` con Python 3.12.16 y `uv.lock`.
+- Tests de humo con pytest para la home y el health check.
+- `Makefile` con atajos `api`, `test`, `lint` y `fmt`.
 - `.python-version` fija Python 3.12 para el backend, alineado con la documentación. El Python del sistema (3.15) no se modifica.
-- Nada más todavía. La implementación comienza según el [Roadmap](docs/ROADMAP.md).
 
 ---
 

@@ -1,7 +1,7 @@
 # Arquitectura
 
-- **Estado:** planificación
-- **Última actualización:** 2026-12-11
+- **Estado:** scaffold parcial
+- **Última actualización:** 2026-12-12
 
 ## 1. Vista general
 
@@ -203,20 +203,25 @@ flowchart LR
 ```text
 stride/
 ├── docker-compose.yml          # qdrant + api (pendiente)
-├── Makefile                    # atajos de desarrollo (pendiente)
+├── Makefile                    # atajos de desarrollo (existente)
 ├── .env.example                # variables documentadas (pendiente)
 ├── backend/
-│   ├── pyproject.toml
-│   ├── Dockerfile
-│   ├── wsgi.py
+│   ├── pyproject.toml          # existente
+│   ├── uv.lock                 # existente
+│   ├── wsgi.py                 # existente
+│   ├── Dockerfile              # pendiente
 │   ├── app/
 │   │   ├── __init__.py         # create_app
 │   │   ├── config.py
-│   │   ├── extensions.py
-│   │   ├── embeddings.py
-│   │   ├── schemas.py
-│   │   ├── qdrant_store.py
-│   │   └── blueprints/search.py
+│   │   ├── blueprints/
+│   │   │   ├── health.py       # GET /api/health
+│   │   │   ├── pages.py        # GET / (Hola mundo)
+│   │   │   └── search.py       # pendiente
+│   │   ├── static/
+│   │   ├── templates/
+│   │   ├── embeddings.py       # pendiente
+│   │   ├── schemas.py          # pendiente
+│   │   └── qdrant_store.py     # pendiente
 │   └── tests/
 ├── frontend/
 │   ├── app/
@@ -231,7 +236,7 @@ stride/
 └── data/                       # ignorado por git
 ```
 
-> Todo lo anterior es un plan. En el estado actual solo existe `docs/`.
+> El scaffold inicial del backend ya existe (`app/`, `tests/`, `pyproject.toml`, `wsgi.py`). `frontend/`, `scripts/` y `data/` siguen siendo parte del plan.
 
 ## 6. Configuración
 

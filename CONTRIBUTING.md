@@ -1,6 +1,6 @@
 # Contribución
 
-Gracias por el interés en Stride. Por ahora el repositorio es **documentación**: no hay código que ejecutar ni issues de implementación abiertos. Estas convenciones aplican desde el primer commit de código.
+Gracias por el interés en Stride. El repositorio tiene documentación y un scaffold inicial del backend; la implementación del buscador todavía no ha comenzado. Estas convenciones aplican desde el primer commit de código.
 
 ## 1. Antes de contribuir
 

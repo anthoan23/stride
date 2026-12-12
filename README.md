@@ -4,17 +4,17 @@
 
 Buscador visual de calzado para tiendas: el cliente sube una foto, describe un estilo o responde un quiz, y Stride le devuelve los modelos que encajan — con marca, modelo, color, material y categoría.
 
-![Estado](https://img.shields.io/badge/estado-documentaci%C3%B3n-0F766E)
+![Estado](https://img.shields.io/badge/estado-scaffold-0F766E)
 ![Stack](https://img.shields.io/badge/stack-Flask%20%C2%B7%20Qdrant%20%C2%B7%20CLIP%20%C2%B7%20Next.js-1C1917)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-B45309)
 
-> **Estado:** este repositorio contiene únicamente documentación y planificación. Todavía no hay código, datos ni despliegue. El objetivo es dejar cerradas las decisiones antes de implementar.
+> **Estado:** documentación completa y scaffold inicial del backend (Flask + “Hola mundo”). La búsqueda, el frontend, los datos y el despliegue aún no están implementados.
 
 ---
 
 ## English summary
 
-Stride is a visual product discovery engine for footwear retail. Shoppers can search by photo, by text, or through a short style quiz; results show brand, model, color, material and category. Planned stack: Flask, Qdrant, CLIP and Next.js. This repository currently contains documentation only.
+Stride is a visual product discovery engine for footwear retail. Shoppers can search by photo, by text, or through a short style quiz; results show brand, model, color, material and category. Planned stack: Flask, Qdrant, CLIP and Next.js. This repository currently contains the documentation and a minimal Flask scaffold; the search engine and frontend are not implemented yet.
 
 ---
 
@@ -109,13 +109,34 @@ stride/
 │   ├── QUALITY.md
 │   ├── DEPLOYMENT.md
 │   └── GLOSSARY.md
-├── backend/            # pendiente de implementación
+├── backend/            # scaffold Flask (app factory, health, Hola mundo)
+│   ├── app/
+│   ├── tests/
+│   ├── pyproject.toml
+│   └── wsgi.py
 ├── frontend/           # pendiente de implementación
 ├── scripts/            # pendiente de implementación
 └── data/               # ignorado por git
 ```
 
-> Las carpetas `backend/`, `frontend/`, `scripts/` y `data/` son parte del plan; aún no existen. Este repositorio solo contiene documentación.
+> `backend/` ya existe como scaffold. `frontend/`, `scripts/` y `data/` son parte del plan.
+
+## Desarrollo local
+
+Requisitos: [`uv`](https://docs.astral.sh/uv/) (gestiona Python 3.12 automáticamente).
+
+```bash
+cd backend
+uv sync
+uv run flask --app app run --port 8000
+```
+
+- Home: <http://localhost:8000>
+- Health: <http://localhost:8000/api/health>
+- Tests: `cd backend && uv run pytest`
+- Lint: `cd backend && uv run ruff check .`
+
+Desde la raíz también puedes usar `make api`, `make test` y `make lint`.
 
 ## Documentación
 
