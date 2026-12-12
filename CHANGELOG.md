@@ -13,7 +13,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/). El
 - Endpoint `GET /api/health`.
 - Entorno virtual gestionado por `uv` con Python 3.12.16 y `uv.lock`.
 - Tests de humo con pytest para la home y el health check.
-- `Makefile` con atajos `api`, `test`, `lint` y `fmt`.
+- Dockerfile del backend con gunicorn y usuario no root.
+- `backend/requirements.txt` generado desde `uv.lock` para que Docker instale el runtime.
+- `docker-compose.yml` con API y Qdrant v1.15.3.
+- `Makefile` con atajos `api`, `test`, `lint`, `fmt`, `up`, `down`, `logs`, `build` y `requirements`.
 - `.python-version` fija Python 3.12 para el backend, alineado con la documentación. El Python del sistema (3.15) no se modifica.
 
 ---

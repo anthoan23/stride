@@ -97,6 +97,8 @@ stride/
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
 ├── LICENSE
+├── Makefile
+├── docker-compose.yml
 ├── docs/
 │   ├── PRODUCT.md
 │   ├── ARCHITECTURE.md
@@ -112,7 +114,10 @@ stride/
 ├── backend/            # scaffold Flask (app factory, health, Hola mundo)
 │   ├── app/
 │   ├── tests/
+│   ├── Dockerfile
+│   ├── requirements.txt
 │   ├── pyproject.toml
+│   ├── uv.lock
 │   └── wsgi.py
 ├── frontend/           # pendiente de implementación
 ├── scripts/            # pendiente de implementación
@@ -121,7 +126,23 @@ stride/
 
 > `backend/` ya existe como scaffold. `frontend/`, `scripts/` y `data/` son parte del plan.
 
-## Desarrollo local
+## Arranque con Docker
+
+Requiere Docker + Docker Compose con el daemon iniciado.
+
+```bash
+docker compose up --build -d
+```
+
+- Home: <http://localhost:8000>
+- Health: <http://localhost:8000/api/health>
+- Qdrant: <http://localhost:6333/dashboard>
+- Logs: `docker compose logs -f api`
+- Apagar: `docker compose down`
+
+Docker instala las dependencias desde `backend/requirements.txt`. `pyproject.toml` y `uv.lock` quedan para el desarrollo local con `uv`. Qdrant queda levantado para el siguiente paso, aunque la API todavía no lo consulta.
+
+## Desarrollo local sin Docker
 
 Requisitos: [`uv`](https://docs.astral.sh/uv/) (gestiona Python 3.12 automáticamente).
 
@@ -136,7 +157,7 @@ uv run flask --app app run --port 8000
 - Tests: `cd backend && uv run pytest`
 - Lint: `cd backend && uv run ruff check .`
 
-Desde la raíz también puedes usar `make api`, `make test` y `make lint`.
+Desde la raíz también puedes usar `make api`, `make test`, `make lint`, `make up`, `make down` y `make logs`.
 
 ## Documentación
 

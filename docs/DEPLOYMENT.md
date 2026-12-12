@@ -1,6 +1,6 @@
 # Despliegue
 
-- **Estado:** planificación
+- **Estado:** scaffold con Docker
 - **Última actualización:** 2026-12-12
 - **Objetivo:** demo pública reproducible y fácil de actualizar
 
@@ -22,10 +22,20 @@
 
 ### 2.2 Servicios
 
-`docker-compose.yml` previsto:
+`docker-compose.yml` actual:
 
 ```yaml
 services:
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      QDRANT_URL: http://qdrant:6333
+    depends_on:
+      - qdrant
+
   qdrant:
     image: qdrant/qdrant:v1.15.3
     ports:
@@ -33,42 +43,47 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
 
-  api:
-    build: ./backend
-    ports:
-      - "8000:8000"
-    env_file:
-      - .env
-    depends_on:
-      - qdrant
-    volumes:
-      - ./data:/app/data:ro
-
 volumes:
   qdrant_data:
 ```
 
-### 2.3 Comandos previstos
+### 2.3 Comandos
 
-> **Estado actual:** el scaffold del backend ya corre con `cd backend && uv sync && uv run flask --app app run --port 8000`. Los comandos `make` de abajo son el objetivo del MVP.
+Arranque actual con Docker:
 
 ```bash
-make up          # levanta Qdrant + API
+docker compose up --build -d   # API + Qdrant
+docker compose logs -f api     # logs de gunicorn
+docker compose down            # apaga los servicios
+```
+
+También puedes usar `make up`, `make logs` y `make down`.
+
+Alternativa local sin Docker:
+
+```bash
+cd backend
+uv sync
+uv run flask --app app run --port 8000
+```
+
+Comandos previstos para el MVP (todavía no existen):
+
+```bash
 make ingest      # descarga y indexa el catálogo
 make dev         # backend + frontend en modo desarrollo
 make test        # tests del backend
 make benchmark   # evaluación de búsqueda
-make down        # apaga los servicios
 ```
 
 ### 2.4 Orden de arranque
 
-1. `make up` (Qdrant + API).
-2. `make ingest` (solo la primera vez o al cambiar el modelo/dataset).
-3. `make dev` (frontend en `http://localhost:3000`).
+1. `docker compose up --build -d` (Qdrant + API).
+2. `make ingest` (solo la primera vez o al cambiar el modelo/dataset; pendiente).
+3. `make dev` (frontend en `http://localhost:3000`; pendiente).
 4. Verificar `GET /api/health`.
 
-La API no debe arrancar sin Qdrant; el health check debe indicar el problema.
+En el scaffold actual la API no consulta Qdrant todavía. Cuando exista la búsqueda, el health check debe indicar si Qdrant no responde.
 
 ## 3. Variables de entorno
 
@@ -91,26 +106,43 @@ La API no debe arrancar sin Qdrant; el health check debe indicar el problema.
 ## 4. Imagen Docker del backend
 
 - Base: `python:3.12-slim`.
-- Instalar torch **CPU-only** para evitar wheels de CUDA:
+- Docker instala el runtime desde `requirements.txt`, generado con `make requirements` a partir de `uv.lock`.
+- gunicorn con un worker y varios hilos.
 
 ```dockerfile
-# Ejemplo conceptual
 FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
 WORKDIR /app
-COPY pyproject.toml uv.lock ./
-RUN pip install --no-cache-dir uv && \
-    uv sync --frozen --no-dev
-COPY . .
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+COPY wsgi.py ./
+
+RUN useradd --create-home --uid 10001 appuser
+USER appuser
+
 EXPOSE 8000
-CMD ["gunicorn", "wsgi:app", "-w", "1", "--threads", "8", "-b", "0.0.0.0:8000"]
+
+CMD ["gunicorn", "wsgi:app", \
+     "--worker-class", "gthread", \
+     "--workers", "1", \
+     "--threads", "8", \
+     "--bind", "0.0.0.0:8000"]
 ```
 
 Notas:
 
-- `-w 1` a propósito: cada worker carga CLIP (~350 MB).
-- Los hilos ayudan porque PyTorch libera el GIL en operaciones intensivas.
-- La imagen final debe ser razonablemente pequeña; torch CPU sigue pesando cientos de MB.
+- `--workers 1` a propósito: cada worker cargará CLIP (~350 MB) cuando exista la búsqueda.
+- `gthread` es necesario para que `--threads` tenga efecto.
+- Cuando se añada CLIP/torch CPU, la imagen crecerá varios cientos de MB.
 - No incluir `data/` en la imagen; montar un volumen.
+- `requirements.txt` solo contiene dependencias de runtime; pytest y ruff quedan fuera de la imagen.
 
 ## 5. Topología de demo
 

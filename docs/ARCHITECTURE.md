@@ -202,14 +202,15 @@ flowchart LR
 
 ```text
 stride/
-├── docker-compose.yml          # qdrant + api (pendiente)
+├── docker-compose.yml          # api + qdrant (existente)
 ├── Makefile                    # atajos de desarrollo (existente)
 ├── .env.example                # variables documentadas (pendiente)
 ├── backend/
 │   ├── pyproject.toml          # existente
 │   ├── uv.lock                 # existente
+│   ├── requirements.txt        # runtime para Docker
+│   ├── Dockerfile              # existente
 │   ├── wsgi.py                 # existente
-│   ├── Dockerfile              # pendiente
 │   ├── app/
 │   │   ├── __init__.py         # create_app
 │   │   ├── config.py

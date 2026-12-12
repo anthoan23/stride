@@ -5,6 +5,7 @@ description = "API y scaffold del buscador visual de calzado Stride."
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "flask>=3.1",
+    "gunicorn>=27.0.1",
 ]
 
 [dependency-groups]

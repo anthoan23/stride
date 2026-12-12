@@ -9,7 +9,7 @@
 
 Construir un buscador visual de calzado con tres modos de entrada (foto, texto y quiz), un catálogo real de ~12.000 productos, una API Flask, una UI Next.js en español y una evaluación reproducible que demuestre la calidad de la búsqueda.
 
-> **Avance:** M0 completado. El scaffold del backend (`backend/`), el entorno virtual y la página “Hola mundo” ya existen. El resto del Día 1 sigue pendiente.
+> **Avance:** M0 completado. El scaffold del backend (`backend/`), el entorno virtual, Docker Compose con API + Qdrant y la página “Hola mundo” ya existen. El resto del Día 1 sigue pendiente.
 
 ## 2. Milestones
 
@@ -54,7 +54,8 @@ gantt
 - [x] Scaffold del backend (`backend/`, app factory, health y “Hola mundo”).
 - [x] Entorno virtual con Python 3.12 y `uv`.
 - [ ] Scaffold del frontend (`frontend/`) y carpetas `scripts/` y `data/`.
-- [ ] `docker-compose.yml` con Qdrant.
+- [x] `docker-compose.yml` con API + Qdrant.
+- [x] Dockerfile del backend con gunicorn y `requirements.txt`.
 - [ ] Script `download_abo.py`: listings + metadata de imágenes.
 - [ ] Filtro de calzado + título en inglés + imagen principal.
 - [ ] Normalización inicial y `products.parquet`.
