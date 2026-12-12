@@ -1,0 +1,209 @@
+# Roadmap
+
+- **Estado:** planificación
+- **Última actualización:** 2026-12-12
+- **Duración objetivo:** 10 días de trabajo efectivo
+- **Alcance:** MVP de demo para portafolio
+
+## 1. Objetivo
+
+Construir un buscador visual de calzado con tres modos de entrada (foto, texto y quiz), un catálogo real de ~12.000 productos, una API Flask, una UI Next.js en español y una evaluación reproducible que demuestre la calidad de la búsqueda.
+
+## 2. Milestones
+
+```mermaid
+gantt
+    title Stride — 10 días
+    dateFormat  YYYY-MM-DD
+    axisFormat  %d
+    section Datos
+    Descarga y filtrado ABO      :a1, 2026-12-15, 1d
+    Ingesta completa + Qdrant    :a2, after a1, 1d
+    section Backend
+    API Flask + tests            :b1, after a2, 1d
+    section Frontend
+    Home y resultados            :c1, after b1, 1d
+    Detalle y subida de foto     :c2, after c1, 1d
+    Quiz y pulido                :c3, after c2, 1d
+    section Calidad
+    Evaluación + optimización    :d1, after c3, 1d
+    Despliegue + README          :d2, after d1, 1d
+    section Extra
+    CI + analítica + buffer      :e1, after d2, 2d
+```
+
+> El diagrama usa fechas de ejemplo a partir del 15 de diciembre de 2026. El calendario real se ajustará al ritmo de trabajo.
+
+| Milestone | Días | Entregable | Criterio de cierre |
+|---|---|---|---|
+| M0 — Documentación | Hecho | Docs completos y repo publicado. | README + 11 documentos + ADRs. |
+| M1 — Datos | 1–2 | Catálogo normalizado e imágenes. | ~12k productos con imagen y atributos; manifiesto generado. |
+| M2 — Índice | 2 | Colección Qdrant híbrida. | Búsqueda de prueba devuelve resultados coherentes. |
+| M3 — API | 3 | Endpoints Flask + tests. | Texto, imagen, similares y facetas funcionando. |
+| M4 — UI | 4–6 | Home, resultados, detalle, quiz. | Flujos completos en desktop y móvil. |
+| M5 — Evaluación | 7 | Benchmark dense vs híbrida. | Tabla de métricas en el README. |
+| M6 — Demo | 8 | Deploy + GIF + README final. | URL pública o GIF; `docker compose up` reproducible. |
+| M7 — Extra | 9–10 | CI, analítica y margen. | Pipeline verde; analítica opcional. |
+
+## 3. Plan día a día
+
+### Día 1 — Datos y pipeline
+
+- [ ] Scaffold del repo (`backend/`, `frontend/`, `scripts/`, `data/`).
+- [ ] `docker-compose.yml` con Qdrant.
+- [ ] Script `download_abo.py`: listings + metadata de imágenes.
+- [ ] Filtro de calzado + título en inglés + imagen principal.
+- [ ] Normalización inicial y `products.parquet`.
+- [ ] Descarga de 1.000 imágenes de muestra.
+- [ ] Primer cálculo de embeddings y cache.
+
+**Cierre:** 1.000 productos indexados y una búsqueda de prueba devuelve resultados.
+
+### Día 2 — Catálogo completo
+
+- [ ] Descarga del resto de imágenes (con concurrencia limitada y reintentos).
+- [ ] Redimensionado a 640 px WebP.
+- [ ] Normalización de color, categoría, género y material.
+- [ ] Generación de precios demo deterministas.
+- [ ] Embeddings completos (~12k).
+- [ ] Upsert en Qdrant con IDs deterministas.
+- [ ] Verificación de conteos y muestra manual de 50 productos.
+
+**Cierre:** colección `products` con ~12k puntos y payload completo.
+
+### Día 3 — API Flask
+
+- [ ] App factory, config y CORS.
+- [ ] Schemas Pydantic.
+- [ ] `POST /api/search/text` con híbrida + RRF.
+- [ ] `POST /api/search/image`.
+- [ ] `GET /api/products/{id}` y `/similar`.
+- [ ] `GET /api/facets`.
+- [ ] `GET /api/health`.
+- [ ] Tests con Flask test client y Qdrant de prueba.
+- [ ] Ejemplos `curl` en el README de API.
+
+**Cierre:** todos los endpoints responden con datos reales y los tests pasan.
+
+### Día 4 — Home y resultados
+
+- [ ] Layout, header y footer.
+- [ ] Hero + buscador con pestañas texto/foto.
+- [ ] Grid de productos y card.
+- [ ] Página de resultados con filtros.
+- [ ] Estado en URL.
+- [ ] Skeletons y empty state.
+
+**Cierre:** se puede buscar por texto y filtrar desde la UI.
+
+### Día 5 — Detalle y foto
+
+- [ ] Ficha de producto.
+- [ ] "Más como este".
+- [ ] Dropzone funcional con vista previa y errores.
+- [ ] Resultados por imagen.
+- [ ] Responsive de las tres páginas.
+
+**Cierre:** flujo completo foto → resultados → detalle → similares.
+
+### Día 6 — Quiz y pulido
+
+- [ ] Quiz de tres pasos con estado en URL.
+- [ ] Composición de query + filtros.
+- [ ] Animaciones y `prefers-reduced-motion`.
+- [ ] Accesibilidad: foco, teclado, contraste.
+- [ ] Revisión de copy.
+- [ ] Ajustes visuales finales.
+
+**Cierre:** los tres flujos se sienten coherentes y funcionan en móvil.
+
+### Día 7 — Evaluación
+
+- [ ] Set de 30 queries con predicados.
+- [ ] `scripts/benchmark.py`.
+- [ ] Medir dense-only vs híbrida.
+- [ ] Medir latencias p50/p95.
+- [ ] Activar cuantización int8 y comparar.
+- [ ] Documentar resultados y conclusiones.
+
+**Cierre:** tabla de métricas y decisión justificada sobre la configuración final.
+
+### Día 8 — Despliegue y README
+
+- [ ] Dockerfile del backend con torch CPU.
+- [ ] Build del frontend.
+- [ ] Deploy del frontend en Vercel.
+- [ ] Deploy de API + Qdrant en VPS o Qdrant Cloud.
+- [ ] Variables de entorno de producción.
+- [ ] GIF de 10 segundos.
+- [ ] README final con arquitectura, métricas y demo.
+
+**Cierre:** URL pública o GIF; el proyecto se puede ejecutar desde cero con la documentación.
+
+### Días 9–10 — Extra y margen
+
+- [ ] CI con ruff + pytest + eslint + tsc.
+- [ ] Analítica opcional (SQLite + top queries + zero-results).
+- [ ] Revisión de seguridad y accesibilidad.
+- [ ] Buffer para imprevistos.
+- [ ] Preparar bullets de CV y guion de entrevista.
+
+**Cierre:** pipeline verde y proyecto listo para enseñar.
+
+## 4. Dependencias
+
+| Dependencia | Necesaria para | Riesgo |
+|---|---|---|
+| Acceso a ABO (S3) | Días 1–2 | Bajo; dataset público. |
+| Qdrant ≥ 1.15.3 | BM25 server-side | Medio; fijar versión en Compose. |
+| CLIP en CPU | Días 1–2 | Medio; tiempo de embeddings. |
+| Espacio en disco | Imágenes y caché | Bajo; ~1 GB para el catálogo final. |
+| Vercel / VPS | Día 8 | Medio; se puede sustituir por GIF. |
+
+## 5. Riesgos y contingencias
+
+| Riesgo | Probabilidad | Impacto | Contingencia |
+|---|---|---|---|
+| La descarga de imágenes tarda demasiado | Media | Medio | Limitar a 6k productos o usar la versión small de 256 px. |
+| Metadatos ruidosos tras normalizar | Alta | Medio | Aceptar `other`/`unknown`; no bloquear la ingesta. |
+| Qdrant BM25 no disponible en la versión elegida | Baja | Alto | Subir la versión o implementar BM25 en el backend. |
+| La búsqueda por foto no impresiona | Media | Alto | Probar prompts/umbral, usar imágenes de prueba más cercanas al catálogo. |
+| El deploy de la API falla | Media | Medio | README + GIF + ejecución local documentada. |
+| Falta de tiempo para el quiz | Baja | Bajo | El quiz es una capa de UI sobre la búsqueda de texto. |
+
+## 6. Definition of Done global
+
+El MVP está terminado cuando:
+
+- [ ] `docker compose up` levanta Qdrant y la API.
+- [ ] La ingesta se puede reproducir con los scripts documentados.
+- [ ] La UI permite buscar por texto, por foto y por quiz.
+- [ ] Los filtros funcionan y se reflejan en la URL.
+- [ ] La ficha y "más como este" funcionan.
+- [ ] Los tests de backend pasan.
+- [ ] El benchmark está documentado en el README.
+- [ ] Hay una demo pública o un GIF representativo.
+- [ ] La atribución y el disclaimer están visibles.
+- [ ] No hay secretos ni datos versionados.
+
+## 7. Backlog posterior
+
+- Analítica de búsquedas con dashboard.
+- Embeddings específicos de moda.
+- Reranking del top-50.
+- Búsqueda combinada foto + texto.
+- Favoritos persistentes.
+- Comparador de productos.
+- Integración con Shopify/PIM.
+- Versión en inglés.
+- Tests E2E con Playwright.
+- Rate limiting y observabilidad avanzada.
+
+## 8. Enlaces
+
+- [Producto](PRODUCT.md)
+- [Arquitectura](ARCHITECTURE.md)
+- [Datos](DATA.md)
+- [Búsqueda](SEARCH.md)
+- [Calidad](QUALITY.md)
+- [Despliegue](DEPLOYMENT.md)

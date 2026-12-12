@@ -1,0 +1,337 @@
+# Arquitectura
+
+- **Estado:** planificación
+- **Última actualización:** 2026-12-11
+
+## 1. Vista general
+
+Stride es una aplicación web con tres piezas principales:
+
+1. **Frontend** (Next.js) para la experiencia de tienda.
+2. **API** (Flask) que valida requests, genera embeddings y consulta Qdrant.
+3. **Base vectorial** (Qdrant) que almacena productos y permite búsqueda híbrida con filtros.
+
+La ingesta es un proceso **offline** que descarga el catálogo, normaliza metadatos, calcula embeddings y carga los puntos en Qdrant.
+
+```mermaid
+flowchart LR
+    subgraph Usuario
+        B[Navegador]
+    end
+    subgraph Frontend[Next.js]
+        FE[App Router + Tailwind]
+    end
+    subgraph Backend[Flask]
+        API[API REST /api]
+        EMB[CLIP ViT-B-32]
+    end
+    QD[(Qdrant)]
+    subgraph Offline[Pipeline offline]
+        SRC[(ABO: listings + imágenes)]
+        NORM[Normalización]
+        ING[Embeddings + upsert]
+    end
+    B --> FE
+    FE -->|HTTPS / JSON| API
+    API --> EMB
+    API --> QD
+    SRC --> NORM --> ING
+    ING --> EMB
+    ING --> QD
+```
+
+## 2. Componentes
+
+### 2.1 Frontend
+
+- **Framework:** Next.js (App Router) + TypeScript + Tailwind CSS.
+- **Render:** páginas de servidor para el shell y componentes cliente para búsqueda, filtros y subida de imagen.
+- **Estado:** URL como fuente de verdad (`?q=`, `?categoria=`, `?color=`, etc.) para que las búsquedas sean compartibles.
+- **Imágenes:** `next/image` con lazy loading, tamaños responsive y formatos modernos.
+- **API client:** capa única en `lib/api.ts` con tipos compartidos.
+- **Accesibilidad:** navegación por teclado, foco visible, `alt` descriptivo y contraste AA.
+
+### 2.2 API
+
+- **Framework:** Flask 3 con patrón app factory y blueprints.
+- **Validación:** Pydantic v2 para requests y respuestas.
+- **Servidor de producción:** gunicorn con **un worker** y varios hilos; cada worker cargaría CLIP en memoria (~350 MB).
+- **Responsabilidades:**
+  - Validar y normalizar la entrada.
+  - Generar el embedding de texto o de imagen.
+  - Construir filtros de Qdrant.
+  - Ejecutar la consulta (densa, híbrida o similares).
+  - Formatear resultados y facetas.
+  - Servir imágenes locales de la demo.
+- **Sin estado de sesión:** no hay login en el MVP.
+
+### 2.3 Runtime de embeddings
+
+- **Modelo:** `sentence-transformers/clip-ViT-B-32`.
+- **Dimensión:** 512.
+- **Similitud:** coseno; los vectores se normalizan a norma L2.
+- **Carga:** singleton perezoso al primer request (o al arrancar) para no cargar el modelo en tareas que no lo necesitan.
+- **Texto e imagen:** el mismo modelo genera ambos embeddings, lo que permite comparar una foto con una consulta de texto.
+- **CPU:** el modelo corre en CPU; se usan batches durante la ingesta.
+
+### 2.4 Qdrant
+
+- **Colección:** `products`.
+- **Vectores nombrados:**
+  - `clip`: denso, 512 dimensiones, distancia coseno.
+  - `bm25`: disperso, generado por Qdrant a partir del texto (`Qdrant/bm25`).
+- **Payload:** atributos del producto (título, marca, modelo, color, material, categoría, género, precio demo, ruta de imagen).
+- **Índices de payload:** categoría, color, marca, material, género, estilo y precio.
+- **Cuantización:** escalar int8 con `rescore=True` para reducir memoria sin perder demasiada calidad.
+- **Persistencia:** volumen Docker en local; volumen o instancia gestionada en producción.
+
+### 2.5 Pipeline de ingesta
+
+1. Descargar el tar de listings de ABO (83 MB).
+2. Descargar el CSV de metadatos de imágenes.
+3. Filtrar listings de calzado con título en inglés e imagen principal.
+4. Normalizar atributos y generar el precio demo determinista.
+5. Descargar las imágenes originales seleccionadas desde S3.
+6. Redimensionar a 640 px (lado mayor) y guardar WebP.
+7. Calcular embeddings CLIP por lotes y cachearlos en disco.
+8. Hacer upsert en Qdrant con IDs deterministas.
+9. Generar un manifiesto (`products.parquet`) para análisis y evaluación.
+
+El pipeline es **idempotente**: se puede volver a ejecutar sin duplicar puntos.
+
+### 2.6 Almacenamiento local
+
+```text
+data/
+├── raw/                 # listings y CSV de ABO (ignorado por git)
+├── images/              # WebP de 640 px (ignorado por git)
+├── embeddings/          # cache .npy (ignorado por git)
+├── products.parquet     # manifiesto normalizado (ignorado por git)
+└── benchmark/           # queries y resultados de evaluación
+```
+
+Nada de `data/` se versiona. Los scripts de descarga deben poder reconstruirlo.
+
+## 3. Flujos
+
+### 3.1 Búsqueda por texto
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant FE as Next.js
+    participant API as Flask
+    participant EMB as CLIP
+    participant QD as Qdrant
+    U->>FE: Escribe "botas chelsea negras"
+    FE->>API: POST /api/search/text
+    API->>API: Valida y normaliza filtros
+    API->>EMB: Embedding del texto
+    EMB-->>API: Vector 512d
+    API->>QD: query_points(dense + BM25, RRF, filtros)
+    QD-->>API: Puntos con score
+    API-->>FE: Resultados + facetas + latencia
+    FE-->>U: Grid de productos
+```
+
+**Decisión clave:** la búsqueda de texto es híbrida. La parte densa captura el significado ("botas altas" ≈ "botas chelsea"); la parte BM25 captura nombres exactos de modelo y marcas ("Air Force 1", "Chelsea"). Se fusionan con Reciprocal Rank Fusion.
+
+### 3.2 Búsqueda por imagen
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant FE as Next.js
+    participant API as Flask
+    participant EMB as CLIP
+    participant QD as Qdrant
+    U->>FE: Sube una foto
+    FE->>API: POST /api/search/image (multipart)
+    API->>API: Valida MIME y tamaño
+    API->>EMB: Embedding de la imagen
+    EMB-->>API: Vector 512d
+    API->>QD: Búsqueda densa + filtros
+    QD-->>API: Productos cercanos
+    API-->>FE: Resultados (score coseno)
+    FE-->>U: Grid con vista previa
+```
+
+La búsqueda por imagen es **solo densa** porque no existe una consulta de texto para BM25. Los filtros de catálogo siguen aplicándose.
+
+### 3.3 Quiz de estilo
+
+El quiz no es un endpoint distinto: el frontend compone una consulta de texto y filtros.
+
+```text
+Ocasión: Fiesta      → texto "elegante"
+Estilo: Clásico      → texto "clásico"
+Color: Negro         → filtro color=black
+```
+
+El resultado llama a `POST /api/search/text`. Esto mantiene una sola ruta de búsqueda y permite editar la consulta después.
+
+### 3.4 Ingesta
+
+```mermaid
+flowchart LR
+    A[abo-listings.tar] --> B[Filtrar calzado]
+    C[images.csv.gz] --> D[Resolver imagen principal]
+    B --> D
+    D --> E[Descargar originales]
+    E --> F[Redimensionar 640px WebP]
+    F --> G[Embeddings CLIP]
+    G --> H[Upsert en Qdrant]
+    B --> I[Normalizar metadatos]
+    I --> J[products.parquet]
+    J --> H
+```
+
+## 4. Stack y rationale
+
+| Decisión | Elección | Alternativas | Motivo |
+|---|---|---|---|
+| API | Flask 3 | FastAPI | Preferencia del proyecto; app factory + blueprints mantienen orden. |
+| Validación | Pydantic v2 | Marshmallow | Tipos claros, buena integración con Python moderno. |
+| Vector DB | Qdrant | Chroma, pgvector | Híbrida nativa, filtros, cuantización y despliegue sencillo. |
+| Embeddings | CLIP ViT-B-32 | SigLIP, CLIP ViT-L/14 | Buen equilibrio calidad/CPU; suficiente para el demo. |
+| Frontend | Next.js + Tailwind | Vite + React | Rutas, imágenes optimizadas y despliegue en Vercel. |
+| Datos | ABO | Zappos50K, Myntra, Unsplash | Licencia CC BY 4.0, imágenes de catálogo y metadatos. |
+| Idioma UI | Español | Inglés | Decisión del proyecto; README con resumen en inglés. |
+
+## 5. Estructura prevista del repositorio
+
+```text
+stride/
+├── docker-compose.yml          # qdrant + api (pendiente)
+├── Makefile                    # atajos de desarrollo (pendiente)
+├── .env.example                # variables documentadas (pendiente)
+├── backend/
+│   ├── pyproject.toml
+│   ├── Dockerfile
+│   ├── wsgi.py
+│   ├── app/
+│   │   ├── __init__.py         # create_app
+│   │   ├── config.py
+│   │   ├── extensions.py
+│   │   ├── embeddings.py
+│   │   ├── schemas.py
+│   │   ├── qdrant_store.py
+│   │   └── blueprints/search.py
+│   └── tests/
+├── frontend/
+│   ├── app/
+│   ├── components/
+│   ├── lib/api.ts
+│   └── public/
+├── scripts/
+│   ├── download_abo.py
+│   ├── prepare_dataset.py
+│   ├── ingest.py
+│   └── benchmark.py
+└── data/                       # ignorado por git
+```
+
+> Todo lo anterior es un plan. En el estado actual solo existe `docs/`.
+
+## 6. Configuración
+
+Variables previstas:
+
+| Variable | Uso | Default |
+|---|---|---|
+| `APP_ENV` | `development` / `production` | `development` |
+| `PORT` | Puerto de Flask | `8000` |
+| `QDRANT_URL` | URL de Qdrant | `http://localhost:6333` |
+| `QDRANT_API_KEY` | API key si Qdrant Cloud | vacío |
+| `QDRANT_COLLECTION` | Nombre de la colección | `products` |
+| `CLIP_MODEL` | Modelo de embeddings | `sentence-transformers/clip-ViT-B-32` |
+| `IMAGE_DIR` | Ruta de imágenes WebP | `./data/images` |
+| `MAX_UPLOAD_MB` | Tamaño máximo de subida | `8` |
+| `CORS_ORIGINS` | Orígenes permitidos | `http://localhost:3000` |
+| `DEMO_CURRENCY` | Moneda de precios demo | `USD` |
+| `NEXT_PUBLIC_API_URL` | URL pública de la API | `http://localhost:8000` |
+
+## 7. Requisitos no funcionales
+
+### 7.1 Rendimiento
+
+- Búsqueda p95 ≤ 500 ms en local con ~12.000 vectores.
+- p50 ≤ 150 ms.
+- Cold start del modelo aceptable (< 10 s) y cacheado después.
+- Imágenes servidas en WebP de 640 px, lazy loading.
+
+### 7.2 Memoria
+
+- CLIP ViT-B-32: ~350 MB en RAM.
+- Qdrant con 12k vectores int8: pocos cientos de MB incluyendo HNSW y payload.
+- VPS de demo recomendado: 2 GB de RAM.
+
+### 7.3 Seguridad
+
+- Validación de MIME real con Pillow, no solo `Content-Type`.
+- Límite de tamaño de subida.
+- Sin ejecución de archivos subidos.
+- Sin secretos en el repositorio.
+- CORS restringido al origen del frontend.
+- Rate limiting como mejora futura.
+
+### 7.4 Observabilidad
+
+- `GET /api/health` con estado de Qdrant, modelo y conteo de puntos.
+- Logs estructurados con request ID y latencia.
+- Benchmark reproducible con `scripts/benchmark.py`.
+
+### 7.5 Accesibilidad
+
+- WCAG 2.1 AA como objetivo.
+- Contraste, foco visible, navegación por teclado y textos alternativos.
+
+## 8. Despliegue
+
+Topología de demo:
+
+```mermaid
+flowchart LR
+    U[Usuario] --> V[Vercel: Next.js]
+    V -->|HTTPS| A[VPS: Flask + gunicorn]
+    A --> Q[(Qdrant)]
+    A --> I[(Imágenes WebP)]
+```
+
+- **Frontend:** Vercel.
+- **API + Qdrant:** VPS pequeño con Docker Compose, o Qdrant Cloud + API en Fly.io/Render.
+- **Imágenes:** volumen local del API o almacenamiento de objetos si se quiere separar.
+- **CI:** GitHub Actions para lint, tests y build; el despliegue puede ser manual en el MVP.
+
+Detalle en [Despliegue](DEPLOYMENT.md).
+
+## 9. Trade-offs
+
+| Trade-off | Decisión | Consecuencia |
+|---|---|---|
+| Calidad vs velocidad de embeddings | ViT-B-32 en CPU | Buen demo, menor precisión fina que ViT-L/14. |
+| Imágenes locales vs hotlink | Descargar y redimensionar | Más control y velocidad; ocupa ~600 MB. |
+| Híbrida vs solo densa | Híbrida para texto | Mejor recall de modelos exactos; más complejidad. |
+| Qdrant vs Postgres | Qdrant | Menos operación y híbrida nativa; no hay SQL para analítica. |
+| Precios demo | Generados y etiquetados | UI realista; requiere disclaimer claro. |
+| Sin auth | MVP abierto | Menos fricción; no hay datos privados. |
+
+## 10. Modos de fallo
+
+| Fallo | Detección | Respuesta |
+|---|---|---|
+| Qdrant no disponible | Health check | 503 con mensaje claro; reintentos en el cliente. |
+| Modelo no carga | Health check / logs | 503; revisar memoria y dependencias. |
+| Imagen corrupta | Pillow lanza excepción | 422 con mensaje de imagen inválida. |
+| Colección vacía | Conteo en health | 503 con instrucción de ejecutar la ingesta. |
+| Metadatos incompletos | Validación en ingesta | Registro de cuarentena y exclusión del índice. |
+| Búsqueda sin resultados | Respuesta vacía | Estado vacío con acciones sugeridas. |
+
+## 11. Enlaces
+
+- [Producto](PRODUCT.md)
+- [Datos](DATA.md)
+- [Búsqueda](SEARCH.md)
+- [API](API.md)
+- [Calidad](QUALITY.md)
+- [Despliegue](DEPLOYMENT.md)

@@ -1,0 +1,67 @@
+# Sistema
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Datos (reconstruibles desde ABO y scripts)
+data/
+!data/.gitkeep
+
+# Modelos y caché de embeddings
+models/
+.cache/
+embeddings/
+*.npy
+*.parquet
+
+# Imágenes descargadas o generadas
+data/images/
+frontend/public/media/
+
+# Qdrant
+qdrant_storage/
+snapshots/
+
+# Docker
+*.pid
+
+# Logs
+*.log
+logs/
+
+# Cobertura y artefactos
+coverage/
+playwright-report/
+test-results/

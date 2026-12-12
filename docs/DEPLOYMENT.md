@@ -1,0 +1,237 @@
+# Despliegue
+
+- **Estado:** planificación
+- **Última actualización:** 2026-12-12
+- **Objetivo:** demo pública reproducible y fácil de actualizar
+
+## 1. Entornos
+
+| Entorno | Frontend | API | Qdrant | Datos |
+|---|---|---|---|---|
+| Local | `next dev` | `flask run` | Docker | `data/` local |
+| Demo | Vercel | VPS o Fly.io | VPS o Qdrant Cloud | Volumen o almacenamiento de objetos |
+
+## 2. Desarrollo local
+
+### 2.1 Requisitos
+
+- Docker + Docker Compose.
+- Python 3.12 (gestionado con `uv`).
+- Node.js 22+.
+- ~2 GB de RAM libres para CLIP + Qdrant.
+
+### 2.2 Servicios
+
+`docker-compose.yml` previsto:
+
+```yaml
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.15.3
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - qdrant
+    volumes:
+      - ./data:/app/data:ro
+
+volumes:
+  qdrant_data:
+```
+
+### 2.3 Comandos previstos
+
+```bash
+make up          # levanta Qdrant + API
+make ingest      # descarga y indexa el catálogo
+make dev         # backend + frontend en modo desarrollo
+make test        # tests del backend
+make benchmark   # evaluación de búsqueda
+make down        # apaga los servicios
+```
+
+### 2.4 Orden de arranque
+
+1. `make up` (Qdrant + API).
+2. `make ingest` (solo la primera vez o al cambiar el modelo/dataset).
+3. `make dev` (frontend en `http://localhost:3000`).
+4. Verificar `GET /api/health`.
+
+La API no debe arrancar sin Qdrant; el health check debe indicar el problema.
+
+## 3. Variables de entorno
+
+| Variable | Obligatoria | Ejemplo | Descripción |
+|---|---|---|---|
+| `APP_ENV` | No | `development` | Entorno. |
+| `PORT` | No | `8000` | Puerto de Flask. |
+| `QDRANT_URL` | Sí | `http://qdrant:6333` | URL de Qdrant. |
+| `QDRANT_API_KEY` | No | `...` | API key si es Qdrant Cloud. |
+| `QDRANT_COLLECTION` | No | `products` | Nombre de la colección. |
+| `CLIP_MODEL` | No | `sentence-transformers/clip-ViT-B-32` | Modelo de embeddings. |
+| `IMAGE_DIR` | No | `/app/data/images` | Imágenes WebP. |
+| `MAX_UPLOAD_MB` | No | `8` | Límite de subida. |
+| `CORS_ORIGINS` | Sí | `https://stride.vercel.app` | Orígenes permitidos. |
+| `DEMO_CURRENCY` | No | `USD` | Moneda de precios demo. |
+| `NEXT_PUBLIC_API_URL` | Sí | `https://api.stride.dev` | URL pública de la API. |
+
+`.env.example` documenta todas las variables sin secretos.
+
+## 4. Imagen Docker del backend
+
+- Base: `python:3.12-slim`.
+- Instalar torch **CPU-only** para evitar wheels de CUDA:
+
+```dockerfile
+# Ejemplo conceptual
+FROM python:3.12-slim
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN pip install --no-cache-dir uv && \
+    uv sync --frozen --no-dev
+COPY . .
+EXPOSE 8000
+CMD ["gunicorn", "wsgi:app", "-w", "1", "--threads", "8", "-b", "0.0.0.0:8000"]
+```
+
+Notas:
+
+- `-w 1` a propósito: cada worker carga CLIP (~350 MB).
+- Los hilos ayudan porque PyTorch libera el GIL en operaciones intensivas.
+- La imagen final debe ser razonablemente pequeña; torch CPU sigue pesando cientos de MB.
+- No incluir `data/` en la imagen; montar un volumen.
+
+## 5. Topología de demo
+
+```mermaid
+flowchart LR
+    U[Usuario] --> V[Vercel<br/>Next.js]
+    V -->|HTTPS| A[VPS<br/>Flask + gunicorn]
+    A --> Q[(Qdrant)]
+    A --> I[(Volumen de imágenes)]
+    A --> M[CLIP en memoria]
+```
+
+### Opción A — VPS único (recomendada para el MVP)
+
+- 2 GB RAM, 2 vCPU, 40 GB disco.
+- Docker Compose con `api` + `qdrant`.
+- Volumen para `data/images`.
+- Nginx o Caddy como proxy inverso con HTTPS.
+- Frontend en Vercel.
+
+### Opción B — Qdrant Cloud + API gestionada
+
+- Qdrant Cloud para la base vectorial.
+- API en Fly.io/Render con un volumen para imágenes o almacenamiento de objetos.
+- Más simple de escalar, más piezas que configurar.
+
+### Opción C — Todo local + GIF
+
+- Si el deploy falla, el README con GIF y capturas sigue siendo válido.
+- No es el objetivo, pero es un plan B honesto.
+
+## 6. Imágenes y datos
+
+- `data/images/` se genera en la ingesta y no se versiona.
+- En producción, montar un volumen persistente o subir las imágenes a S3/R2.
+- Si se usa un volumen, respaldarlo no es crítico: se puede reconstruir con los scripts.
+- El manifiesto `data/products.parquet` también se puede reconstruir.
+- La colección de Qdrant se puede recrear desde el manifiesto + imágenes.
+
+## 7. Despliegue del frontend
+
+- Repositorio en GitHub → Vercel.
+- Root directory: `frontend/`.
+- Build: `npm run build`.
+- Variable `NEXT_PUBLIC_API_URL` apuntando a la API pública.
+- Dominio personalizado opcional.
+- Cache de imágenes estáticas.
+
+## 8. Despliegue del backend
+
+1. Provisionar VPS y Docker.
+2. Clonar el repo.
+3. Crear `.env` con las variables de producción.
+4. `docker compose up -d --build`.
+5. Ejecutar la ingesta una vez (`make ingest`).
+6. Configurar proxy inverso y HTTPS.
+7. Verificar `/api/health`.
+8. Configurar reinicio automático (`restart: unless-stopped`).
+
+## 9. CI/CD
+
+Pipeline mínimo:
+
+- **CI:** lint + tests + build en cada push/PR.
+- **CD:** manual al principio; opcional auto-deploy del frontend en Vercel.
+- **Backend:** build de imagen y push a GHCR, luego pull en el VPS (futuro).
+- **Migraciones:** no hay base relacional en el MVP; la colección se recrea con la ingesta.
+
+## 10. Salud, backups y rollback
+
+### Health check
+
+- `GET /api/health` debe devolver `200` con Qdrant y modelo OK.
+- Configurar el proxy para no enviar tráfico si el health falla.
+
+### Backups
+
+- Qdrant: snapshot si se quiere preservar la colección.
+- Imágenes: reconstruibles desde ABO; no es crítico.
+- SQLite de analítica: backup opcional.
+
+### Rollback
+
+- Frontend: redeploy de la versión anterior en Vercel.
+- Backend: imagen anterior etiquetada.
+- Qdrant: recrear la colección con la ingesta; el tiempo de recuperación es aceptable para una demo.
+
+## 11. Seguridad en producción
+
+- HTTPS obligatorio.
+- CORS solo al dominio del frontend.
+- Límite de subida y validación de imágenes.
+- Sin secretos en el repositorio.
+- Firewall: solo 80/443 públicos; Qdrant no expuesto a internet.
+- Rate limiting en el proxy como mejora.
+- Logs sin datos sensibles.
+- Actualizaciones de dependencias periódicas.
+
+## 12. Costes orientativos
+
+- Frontend: tier gratuito de Vercel.
+- VPS 2 GB: unos pocos euros al mes.
+- Qdrant Cloud: tier gratuito si se opta por la opción B.
+- Dominio: opcional.
+
+Los costes exactos dependen del proveedor y de la fecha; se revisarán al desplegar.
+
+## 13. Checklist de demo pública
+
+- [ ] URL del frontend funciona.
+- [ ] `/api/health` responde.
+- [ ] Búsqueda por texto devuelve resultados.
+- [ ] Búsqueda por foto devuelve resultados.
+- [ ] Quiz redirige correctamente.
+- [ ] Filtros y URL funcionan.
+- [ ] Imágenes cargan rápido.
+- [ ] Atribución y disclaimer visibles.
+- [ ] README con URL y GIF.
+- [ ] No hay errores en la consola del navegador.
+
+## 14. Enlaces
+
+- [Arquitectura](ARCHITECTURE.md)
+- [Calidad](QUALITY.md)
+- [Roadmap](ROADMAP.md)
+- [Atribución](../ATTRIBUTION.md)
