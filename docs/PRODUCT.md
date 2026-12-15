@@ -166,7 +166,7 @@ Criterios de aceptación:
 
 ### 6.1 MVP
 
-- Ingesta de ~12.000 productos de ABO con imagen principal y metadatos normalizados.
+- Ingesta de ~12.000 productos de StockX (vía Packet) con imagen principal y metadatos normalizados.
 - Índice híbrido en Qdrant (CLIP + BM25).
 - Búsqueda por texto con filtros.
 - Búsqueda por imagen.
@@ -227,11 +227,11 @@ Criterios de aceptación:
 
 ## 9. Supuestos y restricciones
 
-- **Datos:** ABO tiene metadatos ruidosos y multilingües; se filtrarán títulos en inglés y se normalizarán atributos.
-- **Imágenes:** las originales son de alta resolución; se descargarán solo las necesarias y se redimensionarán a 640 px WebP.
+- **Datos:** StockX ofrece metadatos en inglés y un catálogo de marcas reales; se normalizarán color, categoría, material y género. Packet marca su endpoint KDB como deprecated, así que la fuente es una dependencia frágil.
+- **Imágenes:** las imágenes de StockX son de alta resolución; se descargarán solo las necesarias y se redimensionarán a 640 px WebP.
 - **Hardware:** el desarrollo es CPU-only; CLIP ViT-B-32 es un buen equilibrio entre calidad y velocidad.
-- **Precios:** ABO no incluye precios; se usarán precios demo etiquetados.
-- **Licencia:** CC BY 4.0 exige atribución; se incluirá en el footer y en `ATTRIBUTION.md`.
+- **Precios:** StockX publica precios de mercado, pero la demo usa precios sintéticos etiquetados para evitar ofertas falsas.
+- **Licencia:** la fuente no tiene licencia abierta; el catálogo se usa solo en la demo, con atribución y sin redistribución.
 - **Tiempo:** 10 días de trabajo efectivo, con margen para imprevistos.
 
 ## 10. Guion de demo

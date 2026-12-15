@@ -31,7 +31,7 @@ q=botas+chelsea+negras
 modo=texto|foto
 categoria=boots,sneakers
 color=black
-marca=find.
+marca=nike
 material=leather
 genero=women
 precio_min=50
@@ -174,8 +174,8 @@ Preguntas y opciones:
 
 Página estática con:
 
-- Crédito a Amazon.com y a los autores de ABO.
-- Enlace a CC BY 4.0.
+- Crédito a StockX como fuente del catálogo y a Packet como API.
+- Aviso de que el catálogo se usa solo para la demo, sin redistribución.
 - Explicación de los cambios realizados (redimensionado, normalización).
 - Disclaimer de precios demo y no afiliación.
 
@@ -230,7 +230,7 @@ Página estática con:
 
 - Hover: elevación sutil y zoom de imagen 1.02.
 - Badge de similitud solo en resultados de foto; en texto, "Relevancia alta/media".
-- Las imágenes de ABO tienen fondo blanco; se muestran con padding y `object-contain` para que respiren.
+- Las imágenes de StockX tienen fondo claro y uniforme; se muestran con padding y `object-contain` para que respiren.
 
 ### 5.5 Componentes
 
@@ -306,9 +306,9 @@ Página estática con:
 
 ### 6.5 Footer
 
-- **Atribución:** Imágenes y datos de Amazon Berkeley Objects (CC BY 4.0).
+- **Atribución:** Catálogo de StockX vía Packet. Demo sin afiliación.
 - **Precios:** Precios de demostración. No son ofertas reales.
-- **Afiliación:** Demo no afiliada a Amazon.
+- **Afiliación:** Demo no afiliada a StockX, Packet ni a las marcas.
 - **Enlaces:** Atribución · GitHub · Contacto
 
 ## 7. Estados

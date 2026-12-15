@@ -34,12 +34,12 @@ Herramientas: `pytest`, `testcontainers` o un Qdrant local levantado por el CI.
 
 ### 2.3 Tests de datos
 
-Script `scripts/check_dataset.py`:
+Comprobaciones del catálogo:
 
 - [ ] IDs únicos.
 - [ ] Campos obligatorios no nulos.
 - [ ] Categorías y colores dentro del conjunto canónico.
-- [ ] Imágenes abribles y con dimensiones mínimas.
+- [ ] Imágenes legibles y con dimensiones mínimas.
 - [ ] Precios dentro de rango.
 - [ ] Distribución de categorías razonable.
 - [ ] Muestra aleatoria de 50 filas para revisión manual.
@@ -61,7 +61,7 @@ La evaluación es parte de la calidad, no un extra:
 - Latencias p50/p95.
 - Prueba opcional de imágenes aumentadas.
 
-Se documenta en el README y se ejecuta con `scripts/benchmark.py`. Un cambio en el modelo, en los filtros o en la ingesta debe volver a correr el benchmark.
+Se documenta en el README y se ejecuta con `benchmark.py`. Un cambio en el modelo, en los filtros o en la ingesta debe volver a correr el benchmark.
 
 ## 4. CI
 

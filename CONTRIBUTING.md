@@ -52,7 +52,7 @@ Checklist:
 
 ## 5. Estilo de código
 
-### Python (backend y scripts)
+### Python (backend)
 
 - Python 3.12, PEP 8.
 - `ruff` para lint y formato.
@@ -87,7 +87,7 @@ Detalle en [Calidad](docs/QUALITY.md).
 ## 8. Datos y licencias
 
 - No se versionan imágenes, embeddings ni el manifiesto completo.
-- Cualquier uso de datos de ABO mantiene la atribución de [ATTRIBUTION.md](ATTRIBUTION.md).
+- Cualquier uso de datos de StockX vía Packet mantiene la atribución de [ATTRIBUTION.md](ATTRIBUTION.md) y no redistribuye el catálogo.
 - Los precios son de demostración; no se introducen precios reales sin una fuente y licencia compatibles.
 - No se añaden datasets con licencia dudosa.
 

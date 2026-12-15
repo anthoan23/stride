@@ -113,7 +113,7 @@ Usar **Qdrant** con una colección `products`, vectores nombrados `clip` y `bm25
 ## ADR-005 — ABO como dataset
 
 - **Fecha:** 2026-12-11
-- **Estado:** aceptada
+- **Estado:** reemplazada por ADR-014 (más abajo)
 
 ### Contexto
 
@@ -129,6 +129,10 @@ Usar el subconjunto de calzado de **Amazon Berkeley Objects (ABO)**, filtrando t
 - Imágenes de catálogo con fondo blanco, ideales para CLIP.
 - Metadatos multilingües y ruidosos que requieren normalización.
 - Obligación de atribución visible.
+
+### Motivo de la sustitución
+
+La auditoría de ABO mostró 16.819 listings de calzado, pero **ninguno de Nike ni Adidas** y solo unas 245 referencias de Puma. El requisito de marcas reconocibles no se podía cumplir.
 
 ### Alternativas descartadas
 
@@ -225,11 +229,11 @@ Interfaz y documentación en **español**, con un resumen en inglés en el READM
 
 ### Contexto
 
-ABO no incluye precios. Una tienda sin precio se siente incompleta; inventar precios sin avisar sería engañoso.
+Un catálogo de demo necesita precios estables; una cotización de mercado cambia a diario y no representa una oferta de tienda. Inventar precios sin avisar sería engañoso.
 
 ### Decisión
 
-Generar un `price_demo` determinista por `item_id`, con rangos por categoría, y etiquetarlo visiblemente como "Precio de demostración" en la ficha y el footer.
+Generar un `price_demo` determinista por `source_id`, con rangos por categoría, y etiquetarlo visiblemente como "Precio de demostración" en la ficha y el footer.
 
 ### Consecuencias
 
@@ -251,11 +255,11 @@ Generar un `price_demo` determinista por `item_id`, con rangos por categoría, y
 
 ### Contexto
 
-El proyecto tiene backend, frontend, scripts de datos y documentación. Se quiere una sola historia de commits y un solo README.
+El proyecto tiene backend, frontend y documentación. Se quiere una sola historia de commits y un solo README.
 
 ### Decisión
 
-Un monorepo con carpetas `backend/`, `frontend/`, `scripts/`, `docs/` y `data/` (ignorado).
+Un monorepo con carpetas `backend/`, `frontend/`, `docs/` y `data/` (ignorado).
 
 ### Consecuencias
 
@@ -276,17 +280,17 @@ Un monorepo con carpetas `backend/`, `frontend/`, `scripts/`, `docs/` y `data/` 
 
 ### Contexto
 
-Las imágenes originales de ABO son de alta resolución y el archivo completo pesa 110 GB. El demo necesita imágenes rápidas y reproducibles.
+Las imágenes originales del catálogo son de alta resolución y el demo necesita imágenes rápidas y reproducibles.
 
 ### Decisión
 
-Descargar solo las imágenes principales de los productos filtrados, redimensionarlas a 640 px en el lado mayor, convertirlas a WebP y servirlas localmente desde la API o un volumen.
+Descargar solo las imágenes de los productos filtrados, redimensionarlas a 640 px en el lado mayor, convertirlas a WebP y servirlas localmente desde la API o un volumen.
 
 ### Consecuencias
 
-- ~600 MB para ~12k imágenes, en lugar de 110 GB.
-- Dependencia de URLs de S3 durante la ingesta; se mitiga con reintentos y fallback a la versión small.
-- No se versionan las imágenes; se reconstruyen con scripts.
+- ~300 MB para ~12k imágenes, en lugar de conservar los originales.
+- Dependencia del CDN de StockX durante la ingesta; se mitiga con reintentos y cuarentena.
+- No se versionan las imágenes; se conservan en local con el catálogo.
 
 ### Alternativas
 
@@ -344,6 +348,46 @@ Dejar la analítica como fase 2: eventos anónimos en SQLite y una página de in
 
 - Analítica desde el inicio: más valor de producto, más scope.
 - Sin analítica: menos historia de negocio.
+
+---
+
+## ADR-014 — StockX vía Packet como fuente del catálogo
+
+- **Fecha:** 2026-12-14
+- **Estado:** aceptada; reemplaza a ADR-005
+- **Relacionada con:** ADR-009, ADR-011
+
+### Contexto
+
+El requisito de producto pide ~12.000 zapatos de marcas reconocibles (Nike, Adidas, Puma, etc.). ABO no las tiene: 16.819 listings de calzado, cero de Nike y Adidas, y ~245 de Puma. Hace falta un catálogo real de sneakers.
+
+StockX tiene el catálogo y Packet expone un endpoint compatible con KicksDB. La clave disponible (`pkt_...`) funciona en `api.pckt.sh` y devuelve `401` en `api.kicks.dev`, así que la integración se hace contra Packet.
+
+### Decisión
+
+Usar **StockX a través de Packet** como fuente de metadatos e imágenes:
+
+- Endpoint `GET https://api.pckt.sh/v1/kdb/stockx/products`.
+- Filtro por `brand` y `product_type = "sneakers"`.
+- Paginación por bloques de `rank` para superar el límite de 1.000 resultados.
+- 16 marcas con cuotas que suman 12.000 productos.
+- Imágenes del CDN de StockX convertidas a WebP de 640 px.
+
+### Consecuencias
+
+- El catálogo cumple el requisito de marcas y se parece a una tienda real.
+- La fuente no es abierta: uso de demo, atribución y sin redistribución.
+- Packet marca el endpoint KDB como **deprecated**; es una dependencia frágil.
+- El plan gratuito impone 500 créditos, 0,6 por petición y 1 req/s. La descarga completa costó ~100 créditos.
+- `traits` y `variants` llegan vacíos en el plan gratuito: color, material y año se derivan de texto.
+- Los precios de StockX no se usan; se mantienen precios demo deterministas (ADR-009).
+- El pipeline temporal de descarga no se versiona: el repositorio conserva el catálogo (`data/products.parquet`) y las imágenes (`data/images/`) solo en local.
+
+### Alternativas descartadas
+
+- **ABO:** sin Nike ni Adidas.
+- **KicksDB directo:** la clave pertenece a Packet y no autentica en `api.kicks.dev`.
+- **Zappos50K / Myntra / Unsplash:** baja resolución, licencia dudosa o ausencia de catálogo.
 
 ---
 

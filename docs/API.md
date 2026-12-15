@@ -1,7 +1,7 @@
 # API
 
 - **Estado:** scaffold parcial (home y `/api/health`)
-- **Última actualización:** 2026-12-12
+- **Última actualización:** 2026-12-15
 - **Base URL:** `http://localhost:8000/api` en desarrollo
 - **Formato:** JSON UTF-8
 - **Autenticación:** ninguna en el MVP
@@ -50,7 +50,7 @@
   "qdrant": {
     "status": "ok",
     "collection": "products",
-    "points": 12181
+    "points": 12000
   },
   "model": {
     "name": "sentence-transformers/clip-ViT-B-32",
@@ -108,20 +108,27 @@ Response:
   "took_ms": 84,
   "items": [
     {
-      "id": "7f2c...",
-      "item_id": "B07XYZ1234",
-      "title": "find. Women's Chelsea Boots",
-      "brand": "find.",
-      "model_name": "Chelsea",
+      "id": "80287f3a-60b2-588e-998d-53712d64fbc0",
+      "source_id": "e4535ba9-8afe-443c-964e-df5e8b91c96c",
+      "sku": "22227001",
+      "title": "Dr. Martens 2976 Smooth Leather Chelsea Boot Black",
+      "brand": "Dr. Martens",
+      "model": "Dr. Martens 2976 Smooth Leather Chelsea Boot",
       "category": "boots",
+      "subcategory": "boots",
+      "product_type": "sneakers",
       "color": "black",
+      "colors_all": ["black"],
+      "colorway": "Black",
       "material": "leather",
-      "gender": "women",
-      "price_demo": 89.0,
+      "gender": "men",
+      "release_year": null,
+      "price_demo": 134.99,
       "currency": "USD",
-      "image_url": "/media/images/58a57f2c.webp",
+      "image_url": "/media/images/80287f3a-60b2-588e-998d-53712d64fbc0.webp",
       "image_width": 640,
-      "image_height": 640,
+      "image_height": 458,
+      "product_url": "https://stockx.com/dr-martens-2976-smooth-leather-chelsea-boot-black",
       "score": 0.0328,
       "badge": "high"
     }
@@ -129,7 +136,7 @@ Response:
   "facets": {
     "categories": [{ "value": "boots", "count": 37 }],
     "colors": [{ "value": "black", "count": 21 }],
-    "brands": [{ "value": "find.", "count": 8 }],
+    "brands": [{ "value": "Dr. Martens", "count": 8 }],
     "materials": [{ "value": "leather", "count": 12 }]
   },
   "applied_filters": {
@@ -177,17 +184,24 @@ Response:
   "took_ms": 62,
   "items": [
     {
-      "id": "9a1b...",
-      "title": "Men White Striped Anti Skid Sneakers",
-      "brand": "CULT",
-      "model_name": null,
+      "id": "2e98da9f-f9fb-55ba-ad4c-b3f9791da613",
+      "source_id": "b5c56f04-a074-4d5c-8229-82e8179b318f",
+      "sku": "BZ0057/B75806",
+      "title": "adidas Samba OG Cloud White Core Black",
+      "brand": "Adidas",
+      "model": "adidas Samba OG",
       "category": "sneakers",
+      "subcategory": "lifestyle",
+      "product_type": "sneakers",
       "color": "white",
-      "material": "mesh",
+      "colors_all": ["white", "black"],
+      "colorway": "Cloud White Core Black",
+      "material": "suede",
       "gender": "men",
-      "price_demo": 69.0,
+      "release_year": null,
+      "price_demo": 206.99,
       "currency": "USD",
-      "image_url": "/media/images/xxxx.webp",
+      "image_url": "/media/images/2e98da9f-f9fb-55ba-ad4c-b3f9791da613.webp",
       "score": 0.8731,
       "badge": "high"
     }
@@ -213,29 +227,33 @@ Notas:
 
 ```json
 {
-  "id": "7f2c...",
-  "item_id": "B07XYZ1234",
-  "title": "find. Women's Chelsea Boots",
-  "title_clean": "find. Women's Chelsea Boots",
-  "brand": "find.",
-  "model_name": "Chelsea",
-  "category": "boots",
-  "product_type": "BOOT",
-  "color": "black",
-  "colors_all": ["black"],
+  "id": "2da94fdd-ff83-5ede-bfb8-cad8b1eb9eec",
+  "source": "packet_stockx",
+  "source_id": "e175c189-cf87-4007-bc94-e5b919c4c75c",
+  "sku": "DD1503-101",
+  "slug": "nike-dunk-low-white-black-2021-w",
+  "title": "Nike Dunk Low Retro White Black Panda (Women's)",
+  "title_clean": "Nike Dunk Low Retro White Black Panda (Women's)",
+  "brand": "Nike",
+  "model": "Nike Dunk Low Retro",
+  "category": "sneakers",
+  "subcategory": "lifestyle",
+  "product_type": "sneakers",
+  "color": "white",
+  "colors_all": ["white", "black"],
+  "colorway": "White Black Panda (Women's)",
   "material": "leather",
-  "style": "Chelsea Boots",
+  "release_year": 2021,
   "gender": "women",
-  "price_demo": 89.0,
+  "price_demo": 106.99,
   "currency": "USD",
-  "image_url": "/media/images/58a57f2c.webp",
+  "image_url": "/media/images/2da94fdd-ff83-5ede-bfb8-cad8b1eb9eec.webp",
   "image_width": 640,
-  "image_height": 640,
-  "source_domain": "amazon.com",
-  "source_url": null,
+  "image_height": 457,
+  "product_url": "https://stockx.com/nike-dunk-low-white-black-2021-w",
   "attributes": [
-    { "label": "Categoría", "value": "Botas" },
-    { "label": "Color", "value": "Negro" },
+    { "label": "Categoría", "value": "Sneakers" },
+    { "label": "Color", "value": "Blanco" },
     { "label": "Material", "value": "Cuero" },
     { "label": "Género", "value": "Mujer" }
   ]
@@ -253,19 +271,20 @@ Códigos:
 
 ```json
 {
-  "source_id": "7f2c...",
+  "source_product_id": "80287f3a-60b2-588e-998d-53712d64fbc0",
   "mode": "similar",
   "score_type": "cosine",
   "total": 12,
   "took_ms": 48,
   "items": [
     {
-      "id": "1c3d...",
-      "title": "Women's Ankle Boots",
-      "brand": "find.",
+      "id": "8e0facae-260a-517d-9925-96cbb22945b1",
+      "sku": "TB010061-713 / TB110061-713 / TB1100617131-TB713 / TB0A5RNW-754",
+      "title": "Timberland 6\" Premium Waterproof Boot Wheat",
+      "brand": "Timberland",
       "category": "boots",
-      "color": "black",
-      "image_url": "/media/images/xxxx.webp",
+      "color": "brown",
+      "image_url": "/media/images/8e0facae-260a-517d-9925-96cbb22945b1.webp",
       "score": 0.9214,
       "badge": "high"
     }
@@ -275,7 +294,7 @@ Códigos:
 
 Reglas:
 
-- Excluye el producto de origen.
+- `source_product_id` identifica el producto de origen y se excluye de los resultados.
 - `limit` entre 1 y 24, default 12.
 - Filtros opcionales por categoría o color.
 
@@ -292,20 +311,20 @@ Query params opcionales:
 ```json
 {
   "categories": [
-    { "value": "sneakers", "label": "Sneakers", "count": 4210 },
-    { "value": "boots", "label": "Botas", "count": 1980 }
+    { "value": "sneakers", "label": "Sneakers", "count": 10162 },
+    { "value": "boots", "label": "Botas", "count": 650 }
   ],
   "colors": [
-    { "value": "black", "label": "Negro", "count": 3120 }
+    { "value": "black", "label": "Negro", "count": 2285 }
   ],
   "brands": [
-    { "value": "find.", "label": "find.", "count": 320 }
+    { "value": "Nike", "label": "Nike", "count": 2500 }
   ],
   "materials": [
-    { "value": "leather", "label": "Cuero", "count": 1450 }
+    { "value": "leather", "label": "Cuero", "count": 1650 }
   ],
   "genders": [
-    { "value": "women", "label": "Mujer", "count": 5200 }
+    { "value": "women", "label": "Mujer", "count": 1870 }
   ]
 }
 ```
@@ -352,7 +371,7 @@ Esquema:
 {
   "categories": ["sneakers", "boots"],
   "colors": ["black", "white"],
-  "brands": ["find."],
+  "brands": ["Nike"],
   "materials": ["leather"],
   "genders": ["women"],
   "price": { "min": 50, "max": 150 }

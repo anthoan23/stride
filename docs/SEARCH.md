@@ -1,7 +1,7 @@
 # Búsqueda
 
 - **Estado:** planificación
-- **Última actualización:** 2026-12-11
+- **Última actualización:** 2026-12-15
 - **Objetivo:** encontrar el zapato correcto con una foto, una descripción o un estilo, y explicar por qué aparece.
 
 ## 1. Principios
@@ -57,22 +57,26 @@ quantization:
 
 ```json
 {
-  "item_id": "B075X4QMX3",
-  "title": "Amazon Essentials Women's Ballet Flat",
-  "brand": "Amazon Essentials",
-  "model_name": "Knit Ballet Flat",
-  "category": "flats",
-  "color": "beige",
-  "colors_all": ["beige", "white"],
+  "id": "2da94fdd-ff83-5ede-bfb8-cad8b1eb9eec",
+  "source_id": "e175c189-cf87-4007-bc94-e5b919c4c75c",
+  "sku": "DD1503-101",
+  "title": "Nike Dunk Low Retro White Black Panda (Women's)",
+  "brand": "Nike",
+  "model": "Nike Dunk Low Retro",
+  "category": "sneakers",
+  "subcategory": "lifestyle",
+  "color": "white",
+  "colors_all": ["white", "black"],
+  "colorway": "White Black Panda (Women's)",
   "material": "leather",
-  "style": "Knit Ballet Flat",
   "gender": "women",
-  "price_demo": 59.0,
+  "release_year": 2021,
+  "price_demo": 106.99,
   "currency": "USD",
-  "image_path": "images/xxxx.webp",
+  "image_path": "images/2da94fdd-ff83-5ede-bfb8-cad8b1eb9eec.webp",
   "image_width": 640,
-  "image_height": 640,
-  "source_domain": "amazon.com"
+  "image_height": 457,
+  "product_url": "https://stockx.com/nike-dunk-low-white-black-2021-w"
 }
 ```
 
@@ -85,7 +89,8 @@ quantization:
 | `color` | keyword | Filtro y facetas |
 | `material` | keyword | Filtro y facetas |
 | `gender` | keyword | Filtro |
-| `style` | keyword | Filtro secundario |
+| `subcategory` | keyword | Filtro secundario |
+| `release_year` | integer | Filtro secundario y ranking |
 | `price_demo` | float / range | Filtro por rango |
 
 Los índices se crean en la inicialización de la colección para que los filtros no hagan un scan completo.
@@ -167,7 +172,7 @@ Estructura conceptual:
 {
   "categories": ["boots"],
   "colors": ["black"],
-  "brands": ["find."],
+  "brands": ["Nike"],
   "materials": ["leather"],
   "genders": ["women"],
   "price": { "min": 50, "max": 150 }
@@ -228,7 +233,7 @@ Este detalle evita prometer una precisión que el score fusionado no tiene. En l
 ### 8.3 Proceso
 
 1. Generar `data/benchmark/queries.json` con queries y predicados.
-2. Ejecutar `scripts/benchmark.py` contra el índice.
+2. Ejecutar `benchmark.py` contra el índice.
 3. Guardar resultados en `data/benchmark/results.csv`.
 4. Comparar dense-only vs híbrida.
 5. Documentar la tabla final en el README.

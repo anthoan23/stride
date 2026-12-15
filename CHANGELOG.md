@@ -24,6 +24,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/). El
 - `docker-compose.yml` exige `.env` y lo carga en el contenedor de la API.
 - Configuración ampliada con `PORT`, `QDRANT_API_KEY`, `CLIP_MODEL`, `IMAGE_DIR`, `MAX_UPLOAD_MB`, `CORS_ORIGINS` y `DEMO_CURRENCY`.
 - Tests de configuración para valores ausentes, vacíos, marcadores y enteros inválidos.
+- Catálogo local de 12.000 productos de StockX vía Packet (16 marcas con cuotas exactas), con 14.107 imágenes WebP descargadas y convertidas, 293 filas descartadas durante la generación y precios demo deterministas.
+- `data/products.parquet` con 33 columnas, IDs deterministas y precios demo; se conserva en local junto con `data/images/`.
+
+### Cambiado
+
+- ADR-005 (ABO) queda reemplazada por ADR-014: la fuente del catálogo pasa a StockX vía Packet porque ABO no tiene Nike ni Adidas.
+- Documentación de datos, atribución, arquitectura, API, búsqueda, producto, frontend, roadmap y despliegue actualizada a StockX/Packet.
+- `LICENSE` y `.gitignore` dejan de referirse a ABO.
+
+### Eliminado
+
+- Scripts temporales de descarga y normalización (`scripts/`) y grupo de dependencias `data`.
+- Comandos `make data*` y variables de Packet en `.env.example`.
+- Artefactos intermedios de la generación (`data/raw`, `data/quarantine.csv`, `data/selection_report.json` y `data/sample`) para conservar solo `data/images/` y `data/products.parquet` en local.
 
 ---
 

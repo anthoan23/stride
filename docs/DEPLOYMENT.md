@@ -1,7 +1,7 @@
 # Despliegue
 
 - **Estado:** scaffold con Docker
-- **Última actualización:** 2026-12-14
+- **Última actualización:** 2026-12-15
 - **Objetivo:** demo pública reproducible y fácil de actualizar
 
 ## 1. Entornos
@@ -88,12 +88,12 @@ uv sync
 uv run flask --app app run --port 8000
 ```
 
-Comandos previstos para el MVP (todavía no existen):
+El catálogo (`data/products.parquet`) y las imágenes (`data/images/`) ya están generados en local y no se versionan. El pipeline temporal de descarga no forma parte del repositorio. Comandos previstos para el MVP (la ingesta a Qdrant todavía no existe):
 
 ```bash
-make ingest      # descarga y indexa el catálogo
-make dev         # backend + frontend en modo desarrollo
-make benchmark   # evaluación de búsqueda
+make ingest      # indexa el catálogo en Qdrant (pendiente)
+make dev         # backend + frontend en modo desarrollo (pendiente)
+make benchmark   # evaluación de búsqueda (pendiente)
 ```
 
 El scaffold actual ya incluye `make test` y `make lint`.
@@ -101,7 +101,7 @@ El scaffold actual ya incluye `make test` y `make lint`.
 ### 2.4 Orden de arranque
 
 1. `docker compose up --build -d` (Qdrant + API).
-2. `make ingest` (solo la primera vez o al cambiar el modelo/dataset; pendiente).
+2. Aportar el catálogo local (`data/products.parquet` y `data/images/`) al volumen; cuando exista, ejecutar `make ingest` para cargar Qdrant.
 3. `make dev` (frontend en `http://localhost:3000`; pendiente).
 4. Verificar `GET /api/health`.
 
@@ -201,10 +201,9 @@ flowchart LR
 
 ## 6. Imágenes y datos
 
-- `data/images/` se genera en la ingesta y no se versiona.
+- `data/images/` ya está generado y no se versiona.
 - En producción, montar un volumen persistente o subir las imágenes a S3/R2.
-- Si se usa un volumen, respaldarlo no es crítico: se puede reconstruir con los scripts.
-- El manifiesto `data/products.parquet` también se puede reconstruir.
+- Conserva una copia del catálogo y de las imágenes fuera del repositorio; el pipeline temporal de descarga no se incluye.
 - La colección de Qdrant se puede recrear desde el manifiesto + imágenes.
 
 ## 7. Despliegue del frontend
@@ -222,7 +221,7 @@ flowchart LR
 2. Clonar el repo.
 3. Crear `.env` a partir de `.env.example` y rellenar las variables de producción.
 4. `docker compose up -d --build`.
-5. Ejecutar la ingesta una vez (`make ingest`).
+5. Aportar el catálogo local (`data/products.parquet` y `data/images/`) al volumen. La ingesta a Qdrant (`make ingest`) queda pendiente.
 6. Configurar proxy inverso y HTTPS.
 7. Verificar `/api/health`.
 8. Configurar reinicio automático (`restart: unless-stopped`).
@@ -246,7 +245,7 @@ Pipeline mínimo:
 ### Backups
 
 - Qdrant: snapshot si se quiere preservar la colección.
-- Imágenes: reconstruibles desde ABO; no es crítico.
+- Imágenes y catálogo local: conservar una copia; no se reconstruyen desde el repositorio.
 - SQLite de analítica: backup opcional.
 
 ### Rollback

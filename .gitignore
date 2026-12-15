@@ -35,9 +35,8 @@ npm-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Datos (reconstruibles desde ABO y scripts)
+# Datos locales no versionados (catálogo e imágenes)
 data/
-!data/.gitkeep
 
 # Modelos y caché de embeddings
 models/

@@ -1,7 +1,7 @@
 # Arquitectura
 
-- **Estado:** scaffold parcial
-- **Última actualización:** 2026-12-14
+- **Estado:** scaffold del backend + catálogo local generado
+- **Última actualización:** 2026-12-15
 
 ## 1. Vista general
 
@@ -26,16 +26,15 @@ flowchart LR
         EMB[CLIP ViT-B-32]
     end
     QD[(Qdrant)]
-    subgraph Offline[Pipeline offline]
-        SRC[(ABO: listings + imágenes)]
-        NORM[Normalización]
+    subgraph Offline[Ingesta offline]
+        DATA[(Catálogo local: products.parquet + imágenes WebP)]
         ING[Embeddings + upsert]
     end
     B --> FE
     FE -->|HTTPS / JSON| API
     API --> EMB
     API --> QD
-    SRC --> NORM --> ING
+    DATA --> ING
     ING --> EMB
     ING --> QD
 ```
@@ -85,32 +84,31 @@ flowchart LR
 - **Cuantización:** escalar int8 con `rescore=True` para reducir memoria sin perder demasiada calidad.
 - **Persistencia:** volumen Docker en local; volumen o instancia gestionada en producción.
 
-### 2.5 Pipeline de ingesta
+### 2.5 Preparación del catálogo
 
-1. Descargar el tar de listings de ABO (83 MB).
-2. Descargar el CSV de metadatos de imágenes.
-3. Filtrar listings de calzado con título en inglés e imagen principal.
-4. Normalizar atributos y generar el precio demo determinista.
-5. Descargar las imágenes originales seleccionadas desde S3.
-6. Redimensionar a 640 px (lado mayor) y guardar WebP.
-7. Calcular embeddings CLIP por lotes y cachearlos en disco.
-8. Hacer upsert en Qdrant con IDs deterministas.
-9. Generar un manifiesto (`products.parquet`) para análisis y evaluación.
+El catálogo local ya está generado con un pipeline temporal que no se conserva en el repositorio:
 
-El pipeline es **idempotente**: se puede volver a ejecutar sin duplicar puntos.
+1. Descarga de metadatos de StockX vía Packet (14.400 productos de 16 marcas).
+2. Normalización de atributos y generación de precios demo deterministas.
+3. Descarga de imágenes de `images.stockx.com`, redimensionado a un máximo de 640 px y conversión a WebP.
+4. Selección de las cuotas por marca y escritura de `data/products.parquet`.
+
+La ingesta pendiente parte de `data/products.parquet` y `data/images/`:
+
+1. Calcular embeddings CLIP por lotes y cachearlos en disco (pendiente).
+2. Hacer upsert en Qdrant con IDs deterministas (pendiente).
 
 ### 2.6 Almacenamiento local
 
 ```text
 data/
-├── raw/                 # listings y CSV de ABO (ignorado por git)
-├── images/              # WebP de 640 px (ignorado por git)
+├── images/              # WebP de hasta 640 px (ignorado por git)
 ├── embeddings/          # cache .npy (ignorado por git)
 ├── products.parquet     # manifiesto normalizado (ignorado por git)
 └── benchmark/           # queries y resultados de evaluación
 ```
 
-Nada de `data/` se versiona. Los scripts de descarga deben poder reconstruirlo.
+Nada de `data/` se versiona. Las imágenes y el catálogo ya están generados en local.
 
 ## 3. Flujos
 
@@ -174,17 +172,18 @@ El resultado llama a `POST /api/search/text`. Esto mantiene una sola ruta de bú
 
 ```mermaid
 flowchart LR
-    A[abo-listings.tar] --> B[Filtrar calzado]
-    C[images.csv.gz] --> D[Resolver imagen principal]
-    B --> D
-    D --> E[Descargar originales]
+    A[Packet: StockX products] --> B[Filtrar por marca]
+    B --> C[Paginar por rank]
+    C --> D[Normalizar metadatos]
+    D --> E[Descargar imágenes]
     E --> F[Redimensionar 640px WebP]
-    F --> G[Embeddings CLIP]
-    G --> H[Upsert en Qdrant]
-    B --> I[Normalizar metadatos]
-    I --> J[products.parquet]
-    J --> H
+    F --> G[Seleccionar cuotas]
+    G --> H[products.parquet]
+    H --> I[Embeddings CLIP]
+    I --> J[Upsert en Qdrant]
 ```
+
+> La descarga y la normalización ya se completaron con un pipeline temporal que no se conserva. La ingesta pendiente parte de `data/products.parquet` y `data/images/` (pasos H–J).
 
 ## 4. Stack y rationale
 
@@ -195,7 +194,7 @@ flowchart LR
 | Vector DB | Qdrant | Chroma, pgvector | Híbrida nativa, filtros, cuantización y despliegue sencillo. |
 | Embeddings | CLIP ViT-B-32 | SigLIP, CLIP ViT-L/14 | Buen equilibrio calidad/CPU; suficiente para el demo. |
 | Frontend | Next.js + Tailwind | Vite + React | Rutas, imágenes optimizadas y despliegue en Vercel. |
-| Datos | ABO | Zappos50K, Myntra, Unsplash | Licencia CC BY 4.0, imágenes de catálogo y metadatos. |
+| Datos | StockX vía Packet | ABO, Zappos50K, Myntra, Unsplash | Catálogo real de 16 marcas; ABO no tiene Nike ni Adidas. |
 | Idioma UI | Español | Inglés | Decisión del proyecto; README con resumen en inglés. |
 
 ## 5. Estructura prevista del repositorio
@@ -229,15 +228,10 @@ stride/
 │   ├── components/
 │   ├── lib/api.ts
 │   └── public/
-├── scripts/
-│   ├── download_abo.py
-│   ├── prepare_dataset.py
-│   ├── ingest.py
-│   └── benchmark.py
 └── data/                       # ignorado por git
 ```
 
-> El scaffold inicial del backend ya existe (`app/`, `tests/`, `pyproject.toml`, `wsgi.py`). `frontend/`, `scripts/` y `data/` siguen siendo parte del plan.
+> El scaffold del backend y el catálogo local ya existen (`backend/`, `data/`). `frontend/`, los embeddings y la ingesta en Qdrant siguen siendo parte del plan.
 
 ## 6. Configuración
 
@@ -251,7 +245,7 @@ El backend carga `.env` automáticamente desde la raíz del repo o desde `backen
 | `QDRANT_API_KEY` | API key si Qdrant Cloud | `""` |
 | `QDRANT_COLLECTION` | Nombre de la colección | `""` |
 | `CLIP_MODEL` | Modelo de embeddings | `""` |
-| `IMAGE_DIR` | Ruta de imágenes WebP | `""` |
+| `IMAGE_DIR` | Ruta de imágenes WebP | `data/images/` |
 | `MAX_UPLOAD_MB` | Tamaño máximo de subida | `""` |
 | `CORS_ORIGINS` | Orígenes permitidos | `""` |
 | `DEMO_CURRENCY` | Moneda de precios demo | `""` |
@@ -285,7 +279,7 @@ El backend carga `.env` automáticamente desde la raíz del repo o desde `backen
 
 - `GET /api/health` con estado de Qdrant, modelo y conteo de puntos.
 - Logs estructurados con request ID y latencia.
-- Benchmark reproducible con `scripts/benchmark.py`.
+- Benchmark reproducible con `benchmark.py`.
 
 ### 7.5 Accesibilidad
 
@@ -316,10 +310,11 @@ Detalle en [Despliegue](DEPLOYMENT.md).
 | Trade-off | Decisión | Consecuencia |
 |---|---|---|
 | Calidad vs velocidad de embeddings | ViT-B-32 en CPU | Buen demo, menor precisión fina que ViT-L/14. |
-| Imágenes locales vs hotlink | Descargar y redimensionar | Más control y velocidad; ocupa ~600 MB. |
+| Imágenes locales vs hotlink | Descargar y redimensionar | Más control y velocidad; ocupa ~300 MB. |
 | Híbrida vs solo densa | Híbrida para texto | Mejor recall de modelos exactos; más complejidad. |
 | Qdrant vs Postgres | Qdrant | Menos operación y híbrida nativa; no hay SQL para analítica. |
 | Precios demo | Generados y etiquetados | UI realista; requiere disclaimer claro. |
+| Fuente de catálogo | StockX vía Packet | Marcas reales; API deprecated y sin licencia abierta. |
 | Sin auth | MVP abierto | Menos fricción; no hay datos privados. |
 
 ## 10. Modos de fallo
@@ -330,7 +325,6 @@ Detalle en [Despliegue](DEPLOYMENT.md).
 | Modelo no carga | Health check / logs | 503; revisar memoria y dependencias. |
 | Imagen corrupta | Pillow lanza excepción | 422 con mensaje de imagen inválida. |
 | Colección vacía | Conteo en health | 503 con instrucción de ejecutar la ingesta. |
-| Metadatos incompletos | Validación en ingesta | Registro de cuarentena y exclusión del índice. |
 | Búsqueda sin resultados | Respuesta vacía | Estado vacío con acciones sugeridas. |
 
 ## 11. Enlaces

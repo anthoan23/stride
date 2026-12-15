@@ -4,17 +4,17 @@
 
 Buscador visual de calzado para tiendas: el cliente sube una foto, describe un estilo o responde un quiz, y Stride le devuelve los modelos que encajan — con marca, modelo, color, material y categoría.
 
-![Estado](https://img.shields.io/badge/estado-scaffold-0F766E)
+![Estado](https://img.shields.io/badge/estado-datos%20locales-0F766E)
 ![Stack](https://img.shields.io/badge/stack-Flask%20%C2%B7%20Qdrant%20%C2%B7%20CLIP%20%C2%B7%20Next.js-1C1917)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-B45309)
 
-> **Estado:** documentación completa y scaffold inicial del backend (Flask + “Hola mundo”). La búsqueda, el frontend, los datos y el despliegue aún no están implementados.
+> **Estado:** documentación completa, scaffold del backend y catálogo local generado (12.000 productos, imágenes WebP y `products.parquet`). Los scripts temporales de descarga no se conservan en el repositorio. La búsqueda, el frontend y el despliegue aún no están implementados.
 
 ---
 
 ## English summary
 
-Stride is a visual product discovery engine for footwear retail. Shoppers can search by photo, by text, or through a short style quiz; results show brand, model, color, material and category. Planned stack: Flask, Qdrant, CLIP and Next.js. This repository currently contains the documentation and a minimal Flask scaffold; the search engine and frontend are not implemented yet.
+Stride is a visual product discovery engine for footwear retail. Shoppers can search by photo, by text, or through a short style quiz; results show brand, model, color, material and category. Planned stack: Flask, Qdrant, CLIP and Next.js. This repository currently contains the documentation, a minimal Flask scaffold and a locally generated 12,000-product catalog (parquet + WebP images); the search engine and frontend are not implemented yet.
 
 ---
 
@@ -59,7 +59,7 @@ flowchart LR
 | API | Flask 3 + Pydantic + gunicorn | Framework conocido, app factory y blueprints; Pydantic valida los requests. |
 | Base vectorial | Qdrant | Búsqueda híbrida densa + BM25, filtros por payload y cuantización. |
 | Embeddings | CLIP ViT-B-32 (`sentence-transformers`) | Texto e imágenes comparten espacio vectorial; funciona en CPU. |
-| Datos | Amazon Berkeley Objects (ABO) | Imágenes de catálogo reales, metadatos y licencia CC BY 4.0. |
+| Datos | StockX vía Packet | Catálogo real de 16 marcas, imágenes de producto y metadatos normalizados. |
 | Infra local | Docker Compose | Qdrant y API reproducibles con un comando. |
 
 ## Arquitectura
@@ -75,13 +75,13 @@ flowchart LR
     end
     QD[(Qdrant)]
     subgraph Offline[Pipeline offline]
-        ABO[(ABO listings + imágenes)]
-        ING[Ingesta y normalización]
+        SRC[(StockX vía Packet)]
+        ING[Descarga y normalización]
     end
     FE -->|texto, filtros o foto| API
     API --> EMB
     API --> QD
-    ABO --> ING
+    SRC --> ING
     ING --> EMB
     ING --> QD
 ```
@@ -114,18 +114,18 @@ stride/
 │   └── GLOSSARY.md
 ├── backend/            # scaffold Flask (app factory, health, Hola mundo)
 │   ├── app/
-│   ├── tests/
 │   ├── Dockerfile
 │   ├── requirements.txt
 │   ├── pyproject.toml
 │   ├── uv.lock
 │   └── wsgi.py
 ├── frontend/           # pendiente de implementación
-├── scripts/            # pendiente de implementación
-└── data/               # ignorado por git
+└── data/               # ignorado por git; generado en local
+    ├── images/         # WebP de hasta 640 px
+    └── products.parquet
 ```
 
-> `backend/` ya existe como scaffold. `frontend/`, `scripts/` y `data/` son parte del plan.
+> `backend/` ya existe. `frontend/` sigue siendo parte del plan. `data/` contiene el catálogo y las imágenes ya generados en local.
 
 ## Arranque con Docker
 
@@ -168,13 +168,17 @@ El scaffold carga `.env` automáticamente (desde la raíz o desde `backend/`). L
 
 Desde la raíz también puedes usar `make api`, `make test`, `make lint`, `make up`, `make down` y `make logs`.
 
+### Catálogo local
+
+El catálogo y las imágenes ya están generados en `data/` y no se versionan. Los scripts temporales de descarga y normalización ya no forman parte del repositorio; consulta [Datos](docs/DATA.md) para la fuente, el esquema y la atribución.
+
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
 | [Producto](docs/PRODUCT.md) | Problema, usuarios, user stories, alcance y métricas. |
 | [Arquitectura](docs/ARCHITECTURE.md) | Componentes, flujos, stack, configuración y despliegue. |
-| [Datos](docs/DATA.md) | Dataset ABO, licencia, filtrado, normalización y esquema. |
+| [Datos](docs/DATA.md) | Fuente StockX/Packet, cuotas, filtrado, normalización y esquema. |
 | [Búsqueda](docs/SEARCH.md) | CLIP, Qdrant, híbrida con RRF y plan de evaluación. |
 | [API](docs/API.md) | Contrato de endpoints, ejemplos y errores. |
 | [Frontend](docs/FRONTEND.md) | Rutas, UX, sistema de diseño y copy en español. |
@@ -188,22 +192,22 @@ Desde la raíz también puedes usar `make api`, `make test`, `make lint`, `make 
 
 ## Dataset
 
-El catálogo de demostración sale de **Amazon Berkeley Objects (ABO)**:
+El catálogo de demostración sale de **StockX a través de Packet**:
 
-- 16.856 listings de calzado (`SHOES`, `BOOT`, `SANDAL`, `TECHNICAL_SPORT_SHOE`).
-- ~12.200 con título en inglés y imagen principal.
-- 68 % con `model_name`, 82 % con color y 90 % con estilo.
-- Imágenes de catálogo con fondo blanco; originales de alta resolución.
-- Licencia **CC BY 4.0**; crédito a Amazon.com en [ATTRIBUTION.md](ATTRIBUTION.md).
+- **12.000 productos** de 16 marcas: Nike, Adidas, Jordan, New Balance, Puma, ASICS, Vans, Converse, Reebok, Timberland, Birkenstock, Crocs, Under Armour, On, Dr. Martens y UGG.
+- Cuotas por marca para evitar que una sola domine el catálogo.
+- Imágenes convertidas a **WebP de 640 px** y manifiesto `data/products.parquet`.
+- Color, categoría, material y género normalizados; precio demo determinista y etiquetado.
+- La fuente no tiene licencia abierta: es una demo de portafolio, sin redistribución. Créditos en [ATTRIBUTION.md](ATTRIBUTION.md).
 
-Los detalles de filtrado y normalización están en [Datos](docs/DATA.md).
+Los detalles de descarga, filtrado y esquema están en [Datos](docs/DATA.md).
 
 ## Plan en una mirada
 
 | Día | Entregable |
 |---|---|
-| 1 | Descarga/filtrado de ABO + 1.000 imágenes + pipeline de embeddings. |
-| 2 | Ingesta completa (~12.000 productos) + normalización + Qdrant. |
+| 1 | Descarga Packet/StockX + imágenes WebP + `products.parquet`. |
+| 2 | Embeddings (~12.000 productos) + normalización final + Qdrant. |
 | 3 | API Flask: búsqueda por texto, por foto, facetas y tests. |
 | 4 | Home + resultados + filtros. |
 | 5 | Detalle + "más como este" + subida de foto. |
@@ -216,10 +220,10 @@ El plan completo, con criterios de aceptación, está en [Roadmap](docs/ROADMAP.
 
 ## Aviso de demostración
 
-- **Precios:** ABO no incluye precios. La demo mostrará precios sintéticos, generados de forma determinista y marcados como "precio de demostración". No son ofertas reales.
-- **Afiliación:** este proyecto no está afiliado a Amazon. Las marcas y los nombres de producto pertenecen a sus propietarios.
-- **Datos:** las imágenes y metadatos se usan bajo CC BY 4.0; consulta [ATTRIBUTION.md](ATTRIBUTION.md).
+- **Precios:** la demo usa precios sintéticos, generados de forma determinista y marcados como "precio de demostración". No son ofertas reales.
+- **Afiliación:** este proyecto no está afiliado a StockX, Packet ni a las marcas del catálogo. Las marcas y los nombres de producto pertenecen a sus propietarios.
+- **Datos:** el catálogo se usa solo para la demo, sin redistribución. Consulta [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ## Licencia
 
-El código y la documentación de este repositorio se publican bajo la licencia [MIT](LICENSE). El dataset ABO y las imágenes no están cubiertos por la MIT: se rigen por [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+El código y la documentación de este repositorio se publican bajo la licencia [MIT](LICENSE). El catálogo, las imágenes y las marcas de terceros **no** están cubiertos por la MIT y se rigen por sus propios términos.

@@ -1,7 +1,7 @@
 # Roadmap
 
-- **Estado:** en ejecución (scaffold inicial listo)
-- **Última actualización:** 2026-12-12
+- **Estado:** en ejecución (scaffold y catálogo local listos)
+- **Última actualización:** 2026-12-15
 - **Duración objetivo:** 10 días de trabajo efectivo
 - **Alcance:** MVP de demo para portafolio
 
@@ -9,7 +9,7 @@
 
 Construir un buscador visual de calzado con tres modos de entrada (foto, texto y quiz), un catálogo real de ~12.000 productos, una API Flask, una UI Next.js en español y una evaluación reproducible que demuestre la calidad de la búsqueda.
 
-> **Avance:** M0 completado. El scaffold del backend (`backend/`), el entorno virtual, Docker Compose con API + Qdrant y la página “Hola mundo” ya existen. El resto del Día 1 sigue pendiente.
+> **Avance:** M0 completado. El scaffold del backend, el entorno virtual, Docker Compose y el catálogo local (metadatos, imágenes WebP y `products.parquet`) ya existen. Faltan los embeddings y la carga en Qdrant.
 
 ## 2. Milestones
 
@@ -19,7 +19,7 @@ gantt
     dateFormat  YYYY-MM-DD
     axisFormat  %d
     section Datos
-    Descarga y filtrado ABO      :a1, 2026-12-15, 1d
+    Descarga Packet/StockX        :a1, 2026-12-15, 1d
     Ingesta completa + Qdrant    :a2, after a1, 1d
     section Backend
     API Flask + tests            :b1, after a2, 1d
@@ -39,7 +39,7 @@ gantt
 | Milestone | Días | Entregable | Criterio de cierre |
 |---|---|---|---|
 | M0 — Documentación | Hecho | Docs completos y repo publicado. | README + 11 documentos + ADRs. |
-| M1 — Datos | 1–2 | Catálogo normalizado e imágenes. | ~12k productos con imagen y atributos; manifiesto generado. |
+| M1 — Datos | Hecho | Catálogo normalizado e imágenes. | 12.000 productos con imagen y atributos; manifiesto generado. |
 | M2 — Índice | 2 | Colección Qdrant híbrida. | Búsqueda de prueba devuelve resultados coherentes. |
 | M3 — API | 3 | Endpoints Flask + tests. | Texto, imagen, similares y facetas funcionando. |
 | M4 — UI | 4–6 | Home, resultados, detalle, quiz. | Flujos completos en desktop y móvil. |
@@ -49,30 +49,31 @@ gantt
 
 ## 3. Plan día a día
 
-### Día 1 — Datos y pipeline
+### Día 1 — Datos
 
 - [x] Scaffold del backend (`backend/`, app factory, health y “Hola mundo”).
 - [x] Entorno virtual con Python 3.12 y `uv`.
-- [ ] Scaffold del frontend (`frontend/`) y carpetas `scripts/` y `data/`.
+- [ ] Scaffold del frontend (`frontend/`).
 - [x] `docker-compose.yml` con API + Qdrant.
 - [x] Dockerfile del backend con gunicorn y `requirements.txt`.
-- [ ] Script `download_abo.py`: listings + metadata de imágenes.
-- [ ] Filtro de calzado + título en inglés + imagen principal.
-- [ ] Normalización inicial y `products.parquet`.
-- [ ] Descarga de 1.000 imágenes de muestra.
+- [x] Descarga de metadatos de StockX vía Packet: 14.400 productos, cuotas y paginación por `rank` (pipeline temporal no versionado).
+- [x] Filtro por marca y `product_type = "sneakers"`.
+- [x] Normalización inicial y `products.parquet` con 12.000 productos.
+- [x] Descarga y conversión de imágenes a WebP de 640 px.
 - [ ] Primer cálculo de embeddings y cache.
 
-**Cierre:** 1.000 productos indexados y una búsqueda de prueba devuelve resultados.
+**Cierre:** 12.000 productos con imagen y manifiesto; falta indexarlos.
 
 ### Día 2 — Catálogo completo
 
-- [ ] Descarga del resto de imágenes (con concurrencia limitada y reintentos).
-- [ ] Redimensionado a 640 px WebP.
-- [ ] Normalización de color, categoría, género y material.
-- [ ] Generación de precios demo deterministas.
+- [x] Descarga de metadatos de las 16 marcas (~14.400 productos).
+- [x] Descarga de imágenes (con concurrencia limitada y reintentos).
+- [x] Redimensionado a 640 px WebP.
+- [x] Normalización de color, categoría, género y material.
+- [x] Generación de precios demo deterministas.
 - [ ] Embeddings completos (~12k).
 - [ ] Upsert en Qdrant con IDs deterministas.
-- [ ] Verificación de conteos y muestra manual de 50 productos.
+- [x] Verificación de conteos y muestra manual de 50 productos.
 
 **Cierre:** colección `products` con ~12k puntos y payload completo.
 
@@ -125,7 +126,7 @@ gantt
 ### Día 7 — Evaluación
 
 - [ ] Set de 30 queries con predicados.
-- [ ] `scripts/benchmark.py`.
+- [ ] Ejecutar `benchmark.py` contra el índice.
 - [ ] Medir dense-only vs híbrida.
 - [ ] Medir latencias p50/p95.
 - [ ] Activar cuantización int8 y comparar.
@@ -159,29 +160,31 @@ gantt
 
 | Dependencia | Necesaria para | Riesgo |
 |---|---|---|
-| Acceso a ABO (S3) | Días 1–2 | Bajo; dataset público. |
+| Catálogo local (`data/`) | Días 1–2 | Bajo; catálogo e imágenes ya generados y verificados. |
 | Qdrant ≥ 1.15.3 | BM25 server-side | Medio; fijar versión en Compose. |
 | CLIP en CPU | Días 1–2 | Medio; tiempo de embeddings. |
-| Espacio en disco | Imágenes y caché | Bajo; ~1 GB para el catálogo final. |
+| Espacio en disco | Imágenes y caché | Bajo; ~500 MB para el catálogo final. |
 | Vercel / VPS | Día 8 | Medio; se puede sustituir por GIF. |
 
 ## 5. Riesgos y contingencias
 
 | Riesgo | Probabilidad | Impacto | Contingencia |
 |---|---|---|---|
-| La descarga de imágenes tarda demasiado | Media | Medio | Limitar a 6k productos o usar la versión small de 256 px. |
-| Metadatos ruidosos tras normalizar | Alta | Medio | Aceptar `other`/`unknown`; no bloquear la ingesta. |
-| Qdrant BM25 no disponible en la versión elegida | Baja | Alto | Subir la versión o implementar BM25 en el backend. |
-| La búsqueda por foto no impresiona | Media | Alto | Probar prompts/umbral, usar imágenes de prueba más cercanas al catálogo. |
-| El deploy de la API falla | Media | Medio | README + GIF + ejecución local documentada. |
-| Falta de tiempo para el quiz | Baja | Bajo | El quiz es una capa de UI sobre la búsqueda de texto. |
+| Packet retira el endpoint KDB | Media | Alto | Catálogo local ya generado; documentar la fuente y migrar solo si hace falta ampliar |
+| Créditos de Packet insuficientes | Baja | Medio | La descarga completa usa ~100 de 500; reanudar por marca |
+| La descarga de imágenes tarda demasiado | Media | Medio | Reducir el catálogo o usar concurrencia limitada |
+| Metadatos ruidosos tras normalizar | Alta | Medio | Aceptar `other`/`unknown`; no bloquear la ingesta |
+| Qdrant BM25 no disponible en la versión elegida | Baja | Alto | Subir la versión o implementar BM25 en el backend |
+| La búsqueda por foto no impresiona | Media | Alto | Probar prompts/umbral, usar imágenes de prueba más cercanas al catálogo |
+| El deploy de la API falla | Media | Medio | README + GIF + ejecución local documentada |
+| Falta de tiempo para el quiz | Baja | Bajo | El quiz es una capa de UI sobre la búsqueda de texto |
 
 ## 6. Definition of Done global
 
 El MVP está terminado cuando:
 
 - [ ] `docker compose up` levanta Qdrant y la API.
-- [ ] La ingesta se puede reproducir con los scripts documentados.
+- [ ] La ingesta se puede reproducir desde `data/products.parquet` y `data/images/`.
 - [ ] La UI permite buscar por texto, por foto y por quiz.
 - [ ] Los filtros funcionan y se reflejan en la URL.
 - [ ] La ficha y "más como este" funcionan.
