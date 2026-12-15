@@ -17,5 +17,7 @@ markupsafe==3.0.4
     #   flask
     #   jinja2
     #   werkzeug
+python-dotenv==1.2.4
+    # via stride-api
 werkzeug==3.1.9
     # via flask

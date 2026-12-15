@@ -1,7 +1,7 @@
 # Despliegue
 
 - **Estado:** scaffold con Docker
-- **Última actualización:** 2026-12-12
+- **Última actualización:** 2026-12-14
 - **Objetivo:** demo pública reproducible y fácil de actualizar
 
 ## 1. Entornos
@@ -27,14 +27,28 @@
 ```yaml
 services:
   api:
-    build: ./backend
+    build:
+      context: ./backend
     ports:
       - "8000:8000"
     environment:
       APP_ENV: production
       QDRANT_URL: http://qdrant:6333
+    env_file:
+      - .env
     depends_on:
       - qdrant
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
 
   qdrant:
     image: qdrant/qdrant:v1.15.3
@@ -42,16 +56,21 @@ services:
       - "6333:6333"
     volumes:
       - qdrant_data:/qdrant/storage
+    restart: unless-stopped
 
 volumes:
   qdrant_data:
 ```
+
+`env_file` requiere que exista `.env`. Copia `.env.example` a `.env` y rellena los marcadores antes de arrancar. Los valores definidos en `environment` tienen prioridad sobre el archivo.
 
 ### 2.3 Comandos
 
 Arranque actual con Docker:
 
 ```bash
+cp .env.example .env
+# edita .env y sustituye cada <...> por su valor
 docker compose up --build -d   # API + Qdrant
 docker compose logs -f api     # logs de gunicorn
 docker compose down            # apaga los servicios
@@ -62,6 +81,8 @@ También puedes usar `make up`, `make logs` y `make down`.
 Alternativa local sin Docker:
 
 ```bash
+cp .env.example .env   # en la raíz del repo; `.env` está ignorado por git
+# edita .env y sustituye cada <...> por su valor
 cd backend
 uv sync
 uv run flask --app app run --port 8000
@@ -72,9 +93,10 @@ Comandos previstos para el MVP (todavía no existen):
 ```bash
 make ingest      # descarga y indexa el catálogo
 make dev         # backend + frontend en modo desarrollo
-make test        # tests del backend
 make benchmark   # evaluación de búsqueda
 ```
+
+El scaffold actual ya incluye `make test` y `make lint`.
 
 ### 2.4 Orden de arranque
 
@@ -87,21 +109,21 @@ En el scaffold actual la API no consulta Qdrant todavía. Cuando exista la búsq
 
 ## 3. Variables de entorno
 
-| Variable | Obligatoria | Ejemplo | Descripción |
-|---|---|---|---|
-| `APP_ENV` | No | `development` | Entorno. |
-| `PORT` | No | `8000` | Puerto de Flask. |
-| `QDRANT_URL` | Sí | `http://qdrant:6333` | URL de Qdrant. |
-| `QDRANT_API_KEY` | No | `...` | API key si es Qdrant Cloud. |
-| `QDRANT_COLLECTION` | No | `products` | Nombre de la colección. |
-| `CLIP_MODEL` | No | `sentence-transformers/clip-ViT-B-32` | Modelo de embeddings. |
-| `IMAGE_DIR` | No | `/app/data/images` | Imágenes WebP. |
-| `MAX_UPLOAD_MB` | No | `8` | Límite de subida. |
-| `CORS_ORIGINS` | Sí | `https://stride.vercel.app` | Orígenes permitidos. |
-| `DEMO_CURRENCY` | No | `USD` | Moneda de precios demo. |
-| `NEXT_PUBLIC_API_URL` | Sí | `https://api.stride.dev` | URL pública de la API. |
+| Variable | Ejemplo | Descripción |
+|---|---|---|
+| `APP_ENV` | `development` | Entorno: `development`, `production` o `test`. |
+| `PORT` | `8000` | Puerto de Flask. |
+| `QDRANT_URL` | `http://localhost:6333` | URL de Qdrant. |
+| `QDRANT_API_KEY` | vacío | API key si es Qdrant Cloud; vacía para Qdrant local. |
+| `QDRANT_COLLECTION` | `products` | Nombre de la colección. |
+| `CLIP_MODEL` | `sentence-transformers/clip-ViT-B-32` | Modelo de embeddings. |
+| `IMAGE_DIR` | `./data/images` | Imágenes WebP. |
+| `MAX_UPLOAD_MB` | `8` | Límite de subida. |
+| `CORS_ORIGINS` | `http://localhost:3000` | Orígenes permitidos. |
+| `DEMO_CURRENCY` | `USD` | Moneda de precios demo. |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | URL pública de la API (solo frontend). |
 
-`.env.example` documenta todas las variables sin secretos.
+`.env.example` contiene marcadores `<...>`: copia el archivo a `.env` y sustituye cada marcador. `.env` está ignorado por git. El backend carga `.env` automáticamente y las variables de entorno reales tienen prioridad. Si falta una variable o queda un marcador sin sustituir, su valor es una cadena vacía.
 
 ## 4. Imagen Docker del backend
 
@@ -114,7 +136,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
 
@@ -133,7 +156,9 @@ CMD ["gunicorn", "wsgi:app", \
      "--worker-class", "gthread", \
      "--workers", "1", \
      "--threads", "8", \
-     "--bind", "0.0.0.0:8000"]
+     "--bind", "0.0.0.0:8000", \
+     "--access-logfile", "-", \
+     "--error-logfile", "-"]
 ```
 
 Notas:
@@ -195,7 +220,7 @@ flowchart LR
 
 1. Provisionar VPS y Docker.
 2. Clonar el repo.
-3. Crear `.env` con las variables de producción.
+3. Crear `.env` a partir de `.env.example` y rellenar las variables de producción.
 4. `docker compose up -d --build`.
 5. Ejecutar la ingesta una vez (`make ingest`).
 6. Configurar proxy inverso y HTTPS.

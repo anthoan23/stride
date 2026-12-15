@@ -1,7 +1,7 @@
 # Arquitectura
 
 - **Estado:** scaffold parcial
-- **Última actualización:** 2026-12-12
+- **Última actualización:** 2026-12-14
 
 ## 1. Vista general
 
@@ -204,7 +204,7 @@ flowchart LR
 stride/
 ├── docker-compose.yml          # api + qdrant (existente)
 ├── Makefile                    # atajos de desarrollo (existente)
-├── .env.example                # variables documentadas (pendiente)
+├── .env.example                # plantilla con marcadores (el .env real está ignorado)
 ├── backend/
 │   ├── pyproject.toml          # existente
 │   ├── uv.lock                 # existente
@@ -241,21 +241,21 @@ stride/
 
 ## 6. Configuración
 
-Variables previstas:
+El backend carga `.env` automáticamente desde la raíz del repo o desde `backend/`; las variables de entorno reales tienen prioridad. `.env.example` es una plantilla con marcadores `<...>`: cópiala a `.env` y rellénala. Si falta una variable o queda un marcador sin sustituir, su valor es una cadena vacía.
 
-| Variable | Uso | Default |
+| Variable | Uso | Si falta |
 |---|---|---|
-| `APP_ENV` | `development` / `production` | `development` |
-| `PORT` | Puerto de Flask | `8000` |
-| `QDRANT_URL` | URL de Qdrant | `http://localhost:6333` |
-| `QDRANT_API_KEY` | API key si Qdrant Cloud | vacío |
-| `QDRANT_COLLECTION` | Nombre de la colección | `products` |
-| `CLIP_MODEL` | Modelo de embeddings | `sentence-transformers/clip-ViT-B-32` |
-| `IMAGE_DIR` | Ruta de imágenes WebP | `./data/images` |
-| `MAX_UPLOAD_MB` | Tamaño máximo de subida | `8` |
-| `CORS_ORIGINS` | Orígenes permitidos | `http://localhost:3000` |
-| `DEMO_CURRENCY` | Moneda de precios demo | `USD` |
-| `NEXT_PUBLIC_API_URL` | URL pública de la API | `http://localhost:8000` |
+| `APP_ENV` | `development` / `production` / `test` | `""` |
+| `PORT` | Puerto de Flask | `""` |
+| `QDRANT_URL` | URL de Qdrant | `""` |
+| `QDRANT_API_KEY` | API key si Qdrant Cloud | `""` |
+| `QDRANT_COLLECTION` | Nombre de la colección | `""` |
+| `CLIP_MODEL` | Modelo de embeddings | `""` |
+| `IMAGE_DIR` | Ruta de imágenes WebP | `""` |
+| `MAX_UPLOAD_MB` | Tamaño máximo de subida | `""` |
+| `CORS_ORIGINS` | Orígenes permitidos | `""` |
+| `DEMO_CURRENCY` | Moneda de precios demo | `""` |
+| `NEXT_PUBLIC_API_URL` | URL pública de la API | No aplica (frontend) |
 
 ## 7. Requisitos no funcionales
 

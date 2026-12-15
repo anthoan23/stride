@@ -99,6 +99,7 @@ stride/
 ├── LICENSE
 ├── Makefile
 ├── docker-compose.yml
+├── .env.example        # plantilla con marcadores; el `.env` real está ignorado
 ├── docs/
 │   ├── PRODUCT.md
 │   ├── ARCHITECTURE.md
@@ -128,9 +129,11 @@ stride/
 
 ## Arranque con Docker
 
-Requiere Docker + Docker Compose con el daemon iniciado.
+Requiere Docker + Docker Compose con el daemon iniciado. Copia la plantilla y rellena los marcadores antes de arrancar:
 
 ```bash
+cp .env.example .env
+# edita .env y sustituye cada <...> por su valor
 docker compose up --build -d
 ```
 
@@ -142,15 +145,21 @@ docker compose up --build -d
 
 Docker instala las dependencias desde `backend/requirements.txt`. `pyproject.toml` y `uv.lock` quedan para el desarrollo local con `uv`. Qdrant queda levantado para el siguiente paso, aunque la API todavía no lo consulta.
 
+Compose requiere que exista `.env`. Los valores definidos en `environment` dentro de `docker-compose.yml` tienen prioridad sobre el archivo.
+
 ## Desarrollo local sin Docker
 
 Requisitos: [`uv`](https://docs.astral.sh/uv/) (gestiona Python 3.12 automáticamente).
 
 ```bash
+cp .env.example .env   # en la raíz; `.env` está ignorado por git
+# edita .env y sustituye cada <...> por su valor
 cd backend
 uv sync
 uv run flask --app app run --port 8000
 ```
+
+El scaffold carga `.env` automáticamente (desde la raíz o desde `backend/`). Las variables de entorno reales siempre tienen prioridad sobre el archivo. Si falta una variable o queda un marcador sin sustituir, su valor es una cadena vacía.
 
 - Home: <http://localhost:8000>
 - Health: <http://localhost:8000/api/health>

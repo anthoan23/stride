@@ -18,6 +18,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/). El
 - `docker-compose.yml` con API y Qdrant v1.15.3.
 - `Makefile` con atajos `api`, `test`, `lint`, `fmt`, `up`, `down`, `logs`, `build` y `requirements`.
 - `.python-version` fija Python 3.12 para el backend, alineado con la documentación. El Python del sistema (3.15) no se modifica.
+- `.env.example` con marcadores descriptivos; `.env` está ignorado por git.
+- Carga automática de `.env` desde la raíz o desde `backend/` con `python-dotenv`, dando prioridad a las variables de entorno reales.
+- Configuración cargada desde `.env` sin valores por defecto: las variables ausentes o con marcadores quedan como cadena vacía.
+- `docker-compose.yml` exige `.env` y lo carga en el contenedor de la API.
+- Configuración ampliada con `PORT`, `QDRANT_API_KEY`, `CLIP_MODEL`, `IMAGE_DIR`, `MAX_UPLOAD_MB`, `CORS_ORIGINS` y `DEMO_CURRENCY`.
+- Tests de configuración para valores ausentes, vacíos, marcadores y enteros inválidos.
 
 ---
 
