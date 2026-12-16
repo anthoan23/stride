@@ -1,20 +1,21 @@
-"""Application factory for the Stride API."""
+"""Application factory for the Stride frontend."""
 
+from dotenv import load_dotenv
 from flask import Flask
 
-from app.config import Config
+# Configuration comes straight from the environment (.env). Every module can
+# read values with os.getenv(...) — e.g. QDRANT_URL, QDRANT_COLLECTION.
+# Existing environment variables (e.g. docker-compose `environment`) win.
+load_dotenv()
 
 
-def create_app(config_class: type[Config] = Config) -> Flask:
+def create_app() -> Flask:
     """Create and configure the Flask application."""
     app = Flask(__name__)
-    app.config.from_object(config_class)
     app.json.sort_keys = False
 
-    from app.blueprints.health import bp as health_bp
     from app.blueprints.index import bp as index_bp
 
     app.register_blueprint(index_bp)
-    app.register_blueprint(health_bp)
 
     return app
