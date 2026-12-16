@@ -1,8 +1,8 @@
-"""Server-rendered pages used as a smoke test."""
+"""Server-rendered landing page."""
 
 from flask import Blueprint, render_template
 
-bp = Blueprint("pages", __name__)
+bp = Blueprint("index", __name__)
 
 
 @bp.get("/")

@@ -215,13 +215,14 @@ stride/
 │   │   ├── config.py
 │   │   ├── blueprints/
 │   │   │   ├── health.py       # GET /api/health
-│   │   │   ├── pages.py        # GET / (Hola mundo)
+│   │   │   ├── index.py        # GET / (Hola mundo)
 │   │   │   └── search.py       # pendiente
+│   │   ├── services/            # lógica de negocio (clases y métodos, sin Flask)
+│   │   │   ├── embeddings.py    # pendiente
+│   │   │   └── qdrant_store.py  # pendiente
+│   │   ├── schemas.py           # pendiente (validación de la API)
 │   │   ├── static/
-│   │   ├── templates/
-│   │   ├── embeddings.py       # pendiente
-│   │   ├── schemas.py          # pendiente
-│   │   └── qdrant_store.py     # pendiente
+│   │   └── templates/
 │   └── tests/
 ├── frontend/
 │   ├── app/
@@ -232,6 +233,7 @@ stride/
 ```
 
 > El scaffold del backend y el catálogo local ya existen (`backend/`, `data/`). `frontend/`, los embeddings y la ingesta en Qdrant siguen siendo parte del plan.
+> Convención de capas: `blueprints/` contiene solo la capa HTTP (endpoints delgados); la lógica de negocio (clases y métodos) vive en `services/` como Python puro, sin depender de Flask, para poder testearla sin levantar la app.
 
 ## 6. Configuración
 

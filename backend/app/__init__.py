@@ -12,9 +12,9 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     app.json.sort_keys = False
 
     from app.blueprints.health import bp as health_bp
-    from app.blueprints.pages import bp as pages_bp
+    from app.blueprints.index import bp as index_bp
 
-    app.register_blueprint(pages_bp)
+    app.register_blueprint(index_bp)
     app.register_blueprint(health_bp)
 
     return app
