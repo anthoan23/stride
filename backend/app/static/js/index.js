@@ -1,7 +1,8 @@
 /* ==========================================================================
    Stride — index.js
-   Solo animaciones y micro-interacciones de maqueta sobre el HTML que
-   sirve el backend. Sin búsqueda, sin datos, sin llamadas de red.
+   Interacciones y animaciones del front servido por el backend.
+   El catálogo se alimenta de GET /api/catalogo (fetch nativo, sin
+   librerías). Todo lo demás es maqueta visual.
    ========================================================================== */
 
 (() => {
@@ -10,82 +11,51 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esCO = new Intl.NumberFormat("es-CO");
 
-  /* ------------------------------------------------ entrada escalonada */
-  function initHeroEntrance() {
-    const items = $$("[data-animate]");
-    if (items.length === 0) return;
-    // El CSS hace la transición; el JS solo revela en el orden marcado.
-    window.requestAnimationFrame(() => {
-      items.forEach((item) => item.classList.add("is-visible"));
-    });
-  }
+  /* ------------------- tabs del buscador (texto / foto) ------------------- */
+  function initTabs() {
+    const tabTexto = document.getElementById("tab-texto");
+    const tabFoto = document.getElementById("tab-foto");
+    const panelTexto = document.getElementById("panel-texto");
+    const panelFoto = document.getElementById("panel-foto");
+    if (!tabTexto || !tabFoto || !panelTexto || !panelFoto) return;
 
-  /* ------------------------------------------ reveal al hacer scroll */
-  function initScrollReveal() {
-    const targets = $$("[data-reveal]");
-    if (targets.length === 0) return;
-
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      targets.forEach((el) => el.classList.add("is-visible"));
-      return;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      }
-    }, { threshold: 0.18 });
-
-    targets.forEach((el) => observer.observe(el));
-  }
-
-  /* -------------------------------- parallax sutil de los ornamentos */
-  function initParallax() {
-    if (reduceMotion) return;
-    const layers = $$("[data-parallax]");
-    if (layers.length === 0) return;
-
-    let frame = 0;
-    let targetX = 0;
-    let targetY = 0;
-
-    const apply = () => {
-      frame = 0;
-      layers.forEach((layer) => {
-        const depth = Number(layer.dataset.parallax) || 0;
-        const base = layer.classList.contains("hero__arc--big") ? "translateY(-50%) " : "";
-        layer.style.transform = `${base}translate3d(${(-targetX * depth).toFixed(1)}px, ${(-targetY * depth).toFixed(1)}px, 0)`;
-      });
+    const activar = (activo, inactivo, panelActivo, panelInactivo) => {
+      activo.classList.add("text-on-surface", "font-semibold", "border-primary-container");
+      activo.classList.remove("text-on-surface-variant", "border-transparent");
+      inactivo.classList.remove("text-on-surface", "font-semibold", "border-primary-container");
+      inactivo.classList.add("text-on-surface-variant", "border-transparent");
+      panelActivo.classList.remove("hidden");
+      panelInactivo.classList.add("hidden");
     };
 
-    window.addEventListener("mousemove", (event) => {
-      const x = event.clientX / window.innerWidth - 0.5;
-      const y = event.clientY / window.innerHeight - 0.5;
-      targetX = x;
-      targetY = y;
-      if (!frame) frame = window.requestAnimationFrame(apply);
-    }, { passive: true });
+    tabTexto.addEventListener("click", () => activar(tabTexto, tabFoto, panelTexto, panelFoto));
+    tabFoto.addEventListener("click", () => activar(tabFoto, tabTexto, panelFoto, panelTexto));
+  }
 
-    window.addEventListener("mouseleave", () => {
-      targetX = 0;
-      targetY = 0;
-      if (!frame) frame = window.requestAnimationFrame(apply);
+  /* --------------------- sugerencias del buscador ------------------------- */
+  function initQuickQueries() {
+    const searchInput = document.getElementById("search-input");
+    const tabTexto = document.getElementById("tab-texto");
+    $$(".quick-query").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (tabTexto) tabTexto.click();
+        if (searchInput) {
+          searchInput.value = btn.dataset.query;
+          searchInput.focus();
+        }
+      });
     });
   }
 
-  /* --------------------------- placeholder rotativo (typing effect) */
+  /* ------------------- placeholder rotativo (typing) ---------------------- */
   function initRotatingPlaceholder() {
-    const input = $("[data-rotating-placeholder]");
-    if (!input || reduceMotion) {
-      if (input) input.placeholder = "Busca por modelo, marca o estilo...";
-      return;
-    }
+    const input = document.getElementById("search-input");
+    if (!input || reduceMotion) return;
 
     const words = ["botas negras", "sneakers blancas", "mocasines de cuero", "sandalias beige"];
+    const base = "Busca por modelo, marca o estilo...";
     let wordIndex = 0;
     let charIndex = 0;
     let deleting = false;
@@ -95,12 +65,8 @@
 
     const tick = () => {
       const word = words[wordIndex];
-      if (deleting) {
-        charIndex -= 1;
-      } else {
-        charIndex += 1;
-      }
-      input.placeholder = "Busca " + word.slice(0, charIndex) + "...";
+      charIndex += deleting ? -1 : 1;
+      input.placeholder = deleting || charIndex > 0 ? `Busca ${word.slice(0, charIndex)}...` : base;
 
       let delay = deleting ? 38 : 74;
       if (!deleting && charIndex === word.length) {
@@ -115,7 +81,7 @@
       if (idle()) {
         timer = window.setTimeout(tick, delay);
       } else {
-        input.placeholder = "Busca por modelo, marca o estilo...";
+        input.placeholder = base;
         timer = window.setTimeout(tick, 900);
       }
     };
@@ -124,33 +90,102 @@
     window.addEventListener("pagehide", () => window.clearTimeout(timer));
   }
 
-  /* ----------------------------- tabs del buscador (solo maqueta) */
-  function initSearchTabs() {
-    const tabs = $$(".search-tab");
-    if (tabs.length === 0) return;
+  /* ---------------- catálogo desde el backend (/api/catalogo) ------------- */
 
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const mode = tab.dataset.mode;
-        tabs.forEach((other) => {
-          const active = other === tab;
-          other.classList.toggle("is-active", active);
-          other.setAttribute("aria-selected", active ? "true" : "false");
-          const panel = document.getElementById(
-            other.dataset.mode === "texto" ? "panel-texto" : "panel-foto",
-          );
-          if (panel) panel.hidden = other.dataset.mode !== mode;
-        });
-      });
-    });
+  const ETIQUETAS = {
+    colores: {
+      black: "Negro", white: "Blanco", brown: "Marrón", beige: "Beige",
+      grey: "Gris", red: "Rojo", pink: "Rosa", green: "Verde",
+      blue: "Azul", silver: "Plata", yellow: "Amarillo", purple: "Morado",
+      orange: "Naranja", other: "Multicolor",
+    },
+    materiales: {
+      leather: "Cuero", suede: "Gamuza", mesh: "Malla", synthetic: "Sintético",
+      canvas: "Lona", knit: "Punto", textile: "Textil", rubber: "Goma",
+      unknown: "No especificado",
+    },
+  };
+
+  /* Tarjeta idéntica al diseño de Stitch (Selección Stride). */
+  function cardHTML(producto, badge) {
+    const color = ETIQUETAS.colores[producto.color] || producto.color;
+    const material = ETIQUETAS.materiales[producto.material] || producto.material;
+    const badgeHTML = badge
+      ? `<span class="absolute top-4 left-4 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2.5 py-0.5 rounded-lg">${badge}</span>`
+      : "";
+    return `
+      <article class="group bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden flex flex-col hover:border-outline transition-colors">
+        <div class="relative aspect-square bg-surface-container-lowest p-8 border-b border-outline-variant/40">
+          ${badgeHTML}
+          <img alt="${producto.brand} ${producto.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" src="${producto.image_url}">
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <span class="font-label-sm text-[10px] uppercase tracking-[0.14em] text-on-surface-variant block mb-1">${producto.brand}</span>
+            <h3 class="font-headline-sm text-[18px] leading-[24px] text-on-surface mb-1">${producto.name}</h3>
+            <p class="font-body-sm text-[12px] text-on-surface-variant">${color} · ${material}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-outline-variant/30 flex items-baseline justify-between">
+            <span class="font-headline-sm text-[16px] text-on-surface">$${Number(producto.price_demo).toFixed(2)}</span>
+            <span class="font-label-sm text-[10px] text-outline">Precio demo</span>
+          </div>
+        </div>
+      </article>`;
   }
 
-  /* --------------------------------------------------------------- init */
+  function initCatalogo() {
+    const grid = document.querySelector("[data-catalogo-grid]");
+    if (!grid) return;
+
+    const endpoint = grid.dataset.endpoint || "/api/catalogo";
+    const totalNode = document.querySelector("[data-catalogo-total]");
+    const errorNode = document.querySelector("[data-catalogo-error]");
+    const retryNode = document.querySelector("[data-catalogo-retry]");
+    const skeletons = Array.from(grid.children);
+
+    async function cargar() {
+      if (errorNode) errorNode.classList.add("hidden");
+      grid.innerHTML = skeletons.map((nodo) => nodo.outerHTML).join("");
+
+      try {
+        const resp = await fetch(endpoint);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+
+        if (totalNode) totalNode.textContent = esCO.format(data.total);
+
+        grid.innerHTML = data.productos
+          .map((producto, index) => cardHTML(producto, index === 0 ? "Nuevo" : null))
+          .join("");
+
+        /* Entrada en cascada de las tarjetas (animación). */
+        if (!reduceMotion) {
+          $$("article", grid).forEach((card, index) => {
+            card.style.opacity = "0";
+            card.style.transform = "translateY(14px)";
+            card.style.transition = "opacity 0.5s ease, transform 0.5s ease";
+            card.style.transitionDelay = `${Math.min(index * 40, 400)}ms`;
+            window.requestAnimationFrame(() => {
+              card.style.opacity = "1";
+              card.style.transform = "translateY(0)";
+            });
+          });
+        }
+      } catch (error) {
+        grid.innerHTML = "";
+        if (errorNode) errorNode.classList.remove("hidden");
+      }
+    }
+
+    if (retryNode) retryNode.addEventListener("click", cargar);
+    cargar();
+  }
+
+  /* ------------------------------------------------------------------ init */
   document.addEventListener("DOMContentLoaded", () => {
-    initHeroEntrance();
-    initScrollReveal();
-    initParallax();
+    initTabs();
+    initQuickQueries();
     initRotatingPlaceholder();
-    initSearchTabs();
+    initCatalogo();
   });
 })();

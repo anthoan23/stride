@@ -14,8 +14,10 @@ def create_app() -> Flask:
     app = Flask(__name__)
     app.json.sort_keys = False
 
+    from app.blueprints.catalogo import bp as catalogo_bp
     from app.blueprints.index import bp as index_bp
 
     app.register_blueprint(index_bp)
+    app.register_blueprint(catalogo_bp)
 
     return app

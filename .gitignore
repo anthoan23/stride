@@ -35,7 +35,7 @@ npm-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Datos locales no versionados (catálogo e imágenes)
+# Datos locales no versionados (catálogo, imágenes y datos de la BD)
 data/
 
 # Modelos y caché de embeddings

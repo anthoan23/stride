@@ -1,187 +1,461 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stride — Encuentra tu par</title>
-  <meta name="description" content="Buscador visual de calzado: sube una foto, describe un estilo o responde el quiz. Encuentra el modelo o la mejor alternativa.">
-  <meta name="theme-color" content="#F6F1E7">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>STRIDE. — Búsqueda Visual de Calzado</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-background": "#231a16",
+            "inverse-surface": "#392e2a",
+            "inverse-on-surface": "#ffede7",
+            "on-tertiary-fixed-variant": "#004e60",
+            "secondary-fixed": "#ffdbce",
+            "surface-tint": "#9b441e",
+            "on-tertiary-fixed": "#001f28",
+            "error-container": "#ffdad6",
+            "tertiary": "#00657c",
+            "primary": "#98421c",
+            "on-secondary-fixed": "#321205",
+            "on-secondary-container": "#7a4c3a",
+            "surface-container-high": "#f7e4de",
+            "surface-container-highest": "#f1dfd9",
+            "inverse-primary": "#ffb599",
+            "tertiary-container": "#247e98",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#231a16",
+            "on-primary": "#ffffff",
+            "primary-container": "#b85932",
+            "outline-variant": "#dcc1b7",
+            "primary-fixed-dim": "#ffb599",
+            "on-primary-fixed-variant": "#7c2e07",
+            "on-surface-variant": "#56433c",
+            "tertiary-fixed-dim": "#82d1ed",
+            "surface-variant": "#f1dfd9",
+            "outline": "#89726a",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed-variant": "#663c2b",
+            "surface-bright": "#fff8f6",
+            "surface-container": "#fdeae4",
+            "primary-fixed": "#ffdbce",
+            "surface-container-lowest": "#ffffff",
+            "secondary": "#825340",
+            "background": "#fff8f6",
+            "on-primary-container": "#fffbff",
+            "on-tertiary-container": "#fafdff",
+            "surface-dim": "#e8d6d0",
+            "error": "#ba1a1a",
+            "surface-container-low": "#fff1ec",
+            "secondary-fixed-dim": "#f6b9a1",
+            "on-primary-fixed": "#370e00",
+            "surface": "#fff8f6",
+            "tertiary-fixed": "#b6ebff",
+            "secondary-container": "#ffc1a9",
+            "on-error-container": "#93000a",
+            "on-error": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin": "2rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Playfair Display"],
+            "headline-lg": ["Playfair Display"],
+            "body-md": ["Inter"],
+            "display-lg": ["Playfair Display"],
+            "headline-md": ["Playfair Display"],
+            "body-lg": ["Inter"],
+            "display-lg-mobile": ["Playfair Display"],
+            "label-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "500" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 38s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+  </style>
 </head>
-<body>
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
-
-  <header class="site-header">
-    <div class="container site-header__inner">
-      <a class="logo" href="{{ url_for('index.index') }}" aria-label="Stride, ir al inicio">STRIDE<span class="logo__dot">.</span></a>
-      <nav class="site-nav" aria-label="Navegación principal">
-        <a class="site-nav__link" href="#buscar">Buscar</a>
-        <a class="site-nav__link" href="#quiz">Quiz</a>
-        <a class="site-nav__link" href="#como">Guardados</a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="contenido" class="site-main">
-
-    {# ------------------------------ HERO ------------------------------ #}
-    <section class="hero">
-      <div class="container hero__grid">
-        <div class="hero__copy">
-          <p class="eyebrow eyebrow--rule" data-animate>Búsqueda visual de calzado</p>
-          <h1 class="hero__title" data-animate data-delay="1">Encuentra<br><em>tu par.</em></h1>
-          <p class="hero__lede" data-animate data-delay="2">Súbenos una foto o descríbenos el estilo. Nosotros encontramos el modelo.</p>
-
-          <div class="search-panel" id="buscar" data-animate data-delay="3">
-            <div class="search-panel__tabs" role="tablist" aria-label="Modo de búsqueda">
-              <button type="button" class="search-tab is-active" role="tab" aria-selected="true" data-mode="texto" id="tab-texto" aria-controls="panel-texto">Por texto</button>
-              <button type="button" class="search-tab" role="tab" aria-selected="false" data-mode="foto" id="tab-foto" aria-controls="panel-foto">Por foto</button>
-            </div>
-
-            <div class="search-panel__panel" id="panel-texto" role="tabpanel" aria-labelledby="tab-texto">
-              <div class="search-form">
-                <svg class="icon search-form__icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.4 4.4"/></svg>
-                <label class="sr-only" for="home-q">Buscar por modelo, marca o estilo</label>
-                <input class="search-form__input" id="home-q" type="search" placeholder="" autocomplete="off" data-rotating-placeholder>
-                <button class="btn btn--ink" type="button">Buscar</button>
-              </div>
-              <p class="search-panel__hint">
-                Prueba:
-                <span class="search-panel__chip">botas negras</span>
-                <span class="search-panel__chip">sneakers blancas</span>
-                <span class="search-panel__chip">mocasines de cuero</span>
-                <span class="search-panel__chip">sandalias beige</span>
-              </p>
-            </div>
-
-            <div class="search-panel__panel" id="panel-foto" role="tabpanel" aria-labelledby="tab-foto" hidden>
-              <div class="dropzone">
-                <div class="dropzone__empty">
-                  <span class="dropzone__badge" aria-hidden="true">
-                    <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2L9 4h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.2"/></svg>
-                  </span>
-                  <p class="dropzone__title">Arrastra una foto aquí o haz clic para subirla.</p>
-                  <p class="dropzone__meta">JPG, PNG o WebP · máx. 8 MB</p>
-                </div>
-              </div>
-              <div class="search-panel__actions">
-                <button class="btn btn--ink" type="button">Buscar con esta foto</button>
-                <button class="text-link text-link--small" type="button">Probar con una foto de ejemplo</button>
-              </div>
-            </div>
-          </div>
-
-          <a class="quiz-link" href="#quiz" data-animate data-delay="4">
-            No sé qué busco
-            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
-            <span class="quiz-link__action">Hacer el quiz</span>
-          </a>
-        </div>
-
-        <div class="hero__visual" aria-hidden="true">
-          <span class="hero__glow"></span>
-          <span class="hero__arc hero__arc--big" data-parallax="14"></span>
-          <span class="hero__arc hero__arc--small" data-parallax="24"></span>
-          <span class="hero__disc" data-parallax="34"></span>
-          <span class="hero__ring" data-parallax="10"></span>
-          <p class="hero__note">FOTO · TEXTO · ESTILO<span>01 / PORTADA</span></p>
-        </div>
-      </div>
-    </section>
-
-    {# ----------------------------- MARQUEE ---------------------------- #}
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        {% for _ in range(2) %}{% for brand in [
-          'NIKE','ADIDAS','JORDAN','NEW BALANCE','PUMA','ASICS','VANS','CONVERSE',
-          'REEBOK','TIMBERLAND','BIRKENSTOCK','CROCS','UNDER ARMOUR','ON','DR. MARTENS','UGG'] %}
-          <span class="marquee__item">{{ brand }}</span><span class="marquee__dot"></span>
-        {% endfor %}{% endfor %}
-      </div>
-    </div>
-
-    {# --------------------------- ASÍ FUNCIONA -------------------------- #}
-    <section class="how" id="como">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <div>
-            <p class="eyebrow"><span class="eyebrow__number">01</span> Cómo funciona</p>
-            <h2 class="section-head__title">Así funciona</h2>
-          </div>
-        </div>
-        <ol class="steps">
-          <li class="step" data-reveal>
-            <span class="step__number">01</span>
-            <h3 class="step__title">Sube una foto o describe el estilo.</h3>
-            <p class="step__text">Nuestro motor visual analiza silueta, materiales y proporciones al instante.</p>
-          </li>
-          <li class="step" data-reveal>
-            <span class="step__number">02</span>
-            <h3 class="step__title">Filtra por color, marca o material.</h3>
-            <p class="step__text">Refina la búsqueda editorial entre decenas de boutiques seleccionadas.</p>
-          </li>
-          <li class="step" data-reveal>
-            <span class="step__number">03</span>
-            <h3 class="step__title">Encuentra tu par y descubre alternativas.</h3>
-            <p class="step__text">Guarda tus favoritos y explora modelos afines con la misma estética.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    {# ---------------------------- QUIZ BAND --------------------------- #}
-    <section class="quiz-band" id="quiz">
-      <div class="container quiz-band__grid">
-        <h2 class="quiz-band__title" data-reveal>¿No sabes qué <em>buscar</em>?</h2>
-        <div class="quiz-band__side" data-reveal>
-          <p>Tres preguntas. Una selección que entiende la ocasión, el estilo y el color.</p>
-          <button class="btn btn--cream" type="button">Hacer el quiz</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="site-footer__top">
-        <div class="site-footer__brand">
-          <p class="site-footer__wordmark">STRIDE<span class="logo__dot">.</span></p>
-          <p class="site-footer__tagline">Encuentra tu par.</p>
-          <p class="site-footer__lede">Una demo editorial de búsqueda visual de calzado. Foto, texto y estilo en un mismo lugar.</p>
-        </div>
-        <div class="site-footer__cols">
-          <div>
-            <p class="eyebrow">Explorar</p>
-            <ul>
-              <li><a href="#buscar">Toda la colección</a></li>
-              <li><a href="#quiz">Quiz de estilo</a></li>
-              <li><a href="#como">Cómo funciona</a></li>
-            </ul>
-          </div>
-          <div>
-            <p class="eyebrow">Proyecto</p>
-            <ul>
-              <li><a href="#como">Atribución</a></li>
-              <li><a href="https://github.com/anthoan23/stride" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-              <li><a href="https://github.com/anthoan23/stride/issues" target="_blank" rel="noopener noreferrer">Contacto</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="site-footer__bottom">
-        <div>
-          <p>Catálogo de demostración · StockX vía Packet · Sin afiliación.</p>
-          <p>Precios de demostración. No son ofertas reales ni disponibilidad de tienda.</p>
-          <p class="site-footer__quiet">Demo no afiliada a StockX, Packet ni a las marcas.</p>
-        </div>
-        <p class="site-footer__copy">© 2026 Stride · Hecho para la demo</p>
-      </div>
-    </div>
-  </footer>
-
-  <script src="{{ url_for('static', filename='js/index.js') }}" defer></script>
-</body>
-</html>
+<body class="bg-surface text-on-surface font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- 1. HEADER -->
+<header class="sticky top-0 z-50 w-full bg-surface/95 backdrop-blur-md shadow-[0_1px_0_0_rgba(220,193,183,0.65)]">
+<div class="max-w-[1440px] mx-auto px-8 py-4 flex items-center justify-between">
+<a class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface" href="#">
+        STRIDE<span class="text-primary-container">.</span>
+</a>
+<nav class="flex items-center gap-6 font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">
+<a class="hover:text-primary transition-colors duration-200" href="#buscar">Buscar</a>
+<span class="text-outline-variant">·</span>
+<a class="hover:text-primary transition-colors duration-200" href="#quiz">Quiz</a>
+<span class="text-outline-variant">·</span>
+<a class="inline-flex items-center gap-1.5 hover:text-primary transition-colors duration-200" href="#guardados">
+<span>Guardados</span>
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+</a>
+</nav>
+</div>
+</header>
+<main>
+<!-- 2. HERO -->
+<section class="max-w-[1440px] mx-auto px-8 py-24" id="buscar">
+<div class="grid grid-cols-12 gap-gutter items-center">
+<!-- Left Column -->
+<div class="col-span-12 lg:col-span-6 pr-0 lg:pr-8">
+<div class="flex items-center gap-3 mb-6">
+<span class="w-8 h-[1px] bg-primary-container"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-[0.14em] text-primary">BÚSQUEDA VISUAL DE CALZADO</span>
+</div>
+<h1 class="font-display-lg text-[88px] xl:text-[116px] leading-[0.9] tracking-[-0.025em] font-semibold text-on-surface mb-8">
+            Encuentra<br/>
+<span class="italic font-medium text-primary-container">tu par.</span>
+</h1>
+<p class="font-body-lg text-[19px] leading-[28px] text-on-surface-variant max-w-[46ch] mb-10">
+            Súbenos una foto o descríbenos el estilo. Nosotros encontramos el modelo.
+          </p>
+<!-- Search Panel -->
+<div class="bg-surface-container-lowest border border-outline-variant/70 rounded-lg p-5 mb-5">
+<!-- Tabs -->
+<div class="flex items-center gap-6 border-b border-outline-variant/40 pb-3 mb-4">
+<button class="font-label-sm text-label-sm uppercase tracking-[0.12em] text-on-surface font-semibold border-b-2 border-primary-container pb-3 -mb-[13px] transition-colors" id="tab-texto" type="button">
+                POR TEXTO
+              </button>
+<button class="font-label-sm text-label-sm uppercase tracking-[0.12em] text-on-surface-variant hover:text-on-surface pb-3 -mb-[13px] border-b-2 border-transparent transition-colors" id="tab-foto" type="button">
+                POR FOTO
+              </button>
+</div>
+<!-- Text Search Form -->
+<form class="flex items-center gap-3" id="panel-texto">
+<div class="relative flex-1 flex items-center">
+<span class="material-symbols-outlined text-outline text-[20px] absolute left-3 pointer-events-none">search</span>
+<input class="w-full pl-10 pr-4 py-3 bg-surface border border-outline-variant/60 rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="search-input" placeholder="Busca por modelo, marca o estilo..." type="text"/>
+</div>
+<button class="inline-flex items-center gap-2 bg-on-surface text-surface hover:bg-primary-container px-6 py-3 rounded-lg font-label-lg text-label-lg transition-colors duration-200 shrink-0" type="submit">
+<span>Buscar</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</form>
+<!-- Photo Search Panel (hidden by default) -->
+<div class="hidden" id="panel-foto">
+<label class="flex items-center justify-between gap-4 px-4 py-3 bg-surface border border-dashed border-outline-variant rounded-lg cursor-pointer hover:border-primary-container transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-container text-[22px]">add_a_photo</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Arrastra una imagen aquí o haz clic para subir una foto del calzado</span>
+</div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">Seleccionar</span>
+<input accept="image/*" class="hidden" type="file"/>
+</label>
+</div>
+<!-- Quiet Suggestions Row -->
+<div class="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-label-sm text-label-sm text-on-surface-variant">
+<span class="text-outline">Prueba:</span>
+<button class="quick-query hover:text-primary underline decoration-outline-variant underline-offset-4 transition-colors" data-query="botas negras" type="button">botas negras</button>
+<span class="text-outline-variant">·</span>
+<button class="quick-query hover:text-primary underline decoration-outline-variant underline-offset-4 transition-colors" data-query="sneakers blancas" type="button">sneakers blancas</button>
+<span class="text-outline-variant">·</span>
+<button class="quick-query hover:text-primary underline decoration-outline-variant underline-offset-4 transition-colors" data-query="mocasines de cuero" type="button">mocasines de cuero</button>
+</div>
+</div>
+<!-- Quiz Link -->
+<a class="inline-flex items-center gap-2 font-label-lg text-label-lg text-primary hover:text-on-surface transition-colors group" href="#quiz">
+<span>No sé qué busco</span>
+<span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+<span class="underline decoration-primary/40 underline-offset-4">Hacer el quiz</span>
+</a>
+</div>
+<!-- Right Column: Editorial Collage -->
+<div class="col-span-12 lg:col-span-6 relative min-h-[540px] flex items-center justify-center">
+<!-- Soft radial terracotta glow -->
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(184,89,50,0.12)_0%,transparent_65%)] pointer-events-none"></div>
+<!-- Large thin concentric arc behind -->
+<div class="absolute w-[440px] h-[440px] rounded-full border border-primary-container/25 pointer-events-none"></div>
+<div class="absolute w-[520px] h-[520px] rounded-full border border-outline-variant/40 pointer-events-none"></div>
+<!-- Small solid terracotta disc -->
+<div class="absolute top-12 left-16 w-10 h-10 rounded-full bg-primary-container z-10"></div>
+<!-- Photo 1: White minimal sneaker (top-left) -->
+<div class="relative z-20 -translate-x-24 -translate-y-16 -rotate-6 w-60 h-60 bg-surface-container-lowest border border-outline-variant/70 p-6 shadow-[0_8px_24px_rgba(35,26,22,0.05)] transition-transform duration-500 hover:rotate-0 hover:z-40">
+<img alt="Sneaker blanca minimalista" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlQlo_8oax4OKvat4sI6yL0INxIP6Djc6iXcYI3BxlhohsHNaCqDgbY2nEjE5UB-FBYqueMv8ayQZEk5nf6QTO09O3cSsUeAgt9L7KqWnfuYzSheje4QuAV-_MKAjPW0P1EvSMXsHGNCdWc4ispDjs0V-i_k4DuwkMWE7_dCKFMZF8i0-GP6-iLxbPGpzaeuqje98hru5sodVjLo8DIEy_LM4U5giNzeuw8iqWJ6vBoY0hthf7p-pcVL5b4ZpRwQ"/>
+</div>
+<!-- Photo 2: Red court sneaker (center-right) -->
+<div class="relative z-30 translate-x-10 translate-y-4 rotate-3 w-64 h-64 bg-surface-container-lowest border border-outline-variant/70 p-6 shadow-[0_12px_32px_rgba(35,26,22,0.07)] transition-transform duration-500 hover:rotate-0 hover:z-40">
+<img alt="Sneaker roja de corte bajo" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNCf9lPXPp1hrxgvdRNZgg6XDLXp2r2EyF4H3bs3s0Wg3zrGI0TqnWGN_oV5V2P_JN9NYM0tUR-jobOHPEJMKr3NlFjZTksZRcpaGzLQDJV7DzdpMv2tezPH0c8Kpw7RXjmq04ChrETPBaXg-909G6M6pOYQEt6OTOcC65YupZcx2zKD4mSDqPmOIiTBcjZ39z612LHxXJ6NRnuisaLbYJHArga4ZQhj6Ltez4h2-IZIXpHg79mWIagJCynk7BEg"/>
+</div>
+<!-- Photo 3: Black chunky sneaker (bottom-left) -->
+<div class="absolute bottom-4 left-24 z-20 -rotate-3 w-56 h-56 bg-surface-container-lowest border border-outline-variant/70 p-5 shadow-[0_8px_24px_rgba(35,26,22,0.06)] transition-transform duration-500 hover:rotate-0 hover:z-40">
+<img alt="Sneaker negra robusta" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB32P82N2Zvu7CWeuOmxD4AXxlVU1gPwbHwQQIDFpyX1TC1tbS5tLTAlalugr4oW8AIDOEAMFjC91LXmeB8SahP2nKdSIF2zDU_mbi-WSQgT9M_77GeFi5ypInIIBsdPNT3fWAzqCnb-XtO_QSv6P4gENs655dSNeRsvpgOZK-1DOoRsRjpWwUONyj9Ix_TSHVwROUWDnJePmqxkkPVOLza-3GdQ-wCiP5X8yzdybndLhV1I4QEvfIVewGoaZCOIg"/>
+</div>
+<!-- Vertical Margin Note -->
+<div class="hidden xl:flex flex-col items-center justify-between h-72 absolute right-0 top-1/2 -translate-y-1/2 font-label-sm text-label-sm uppercase tracking-[0.2em] text-outline">
+<span class="[writing-mode:vertical-rl] rotate-180">FOTO · TEXTO · ESTILO</span>
+<span class="[writing-mode:vertical-rl] rotate-180 text-primary">01 / PORTADA</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. BRAND MARQUEE BAND -->
+<div class="w-full border-y border-outline-variant/60 bg-surface-container-low/50 overflow-hidden py-3.5">
+<div class="animate-marquee font-label-sm text-label-sm uppercase tracking-[0.18em] text-on-surface-variant whitespace-nowrap">
+<div class="flex items-center gap-6 px-3">
+<span>NIKE</span><span class="text-primary-container">·</span>
+<span>ADIDAS</span><span class="text-primary-container">·</span>
+<span>JORDAN</span><span class="text-primary-container">·</span>
+<span>NEW BALANCE</span><span class="text-primary-container">·</span>
+<span>PUMA</span><span class="text-primary-container">·</span>
+<span>ASICS</span><span class="text-primary-container">·</span>
+<span>VANS</span><span class="text-primary-container">·</span>
+<span>CONVERSE</span><span class="text-primary-container">·</span>
+<span>REEBOK</span><span class="text-primary-container">·</span>
+<span>TIMBERLAND</span><span class="text-primary-container">·</span>
+<span>BIRKENSTOCK</span><span class="text-primary-container">·</span>
+<span>CROCS</span><span class="text-primary-container">·</span>
+<span>UNDER ARMOUR</span><span class="text-primary-container">·</span>
+<span>ON</span><span class="text-primary-container">·</span>
+<span>DR. MARTENS</span><span class="text-primary-container">·</span>
+<span>UGG</span><span class="text-primary-container">·</span>
+</div>
+<div aria-hidden="true" class="flex items-center gap-6 px-3">
+<span>NIKE</span><span class="text-primary-container">·</span>
+<span>ADIDAS</span><span class="text-primary-container">·</span>
+<span>JORDAN</span><span class="text-primary-container">·</span>
+<span>NEW BALANCE</span><span class="text-primary-container">·</span>
+<span>PUMA</span><span class="text-primary-container">·</span>
+<span>ASICS</span><span class="text-primary-container">·</span>
+<span>VANS</span><span class="text-primary-container">·</span>
+<span>CONVERSE</span><span class="text-primary-container">·</span>
+<span>REEBOK</span><span class="text-primary-container">·</span>
+<span>TIMBERLAND</span><span class="text-primary-container">·</span>
+<span>BIRKENSTOCK</span><span class="text-primary-container">·</span>
+<span>CROCS</span><span class="text-primary-container">·</span>
+<span>UNDER ARMOUR</span><span class="text-primary-container">·</span>
+<span>ON</span><span class="text-primary-container">·</span>
+<span>DR. MARTENS</span><span class="text-primary-container">·</span>
+<span>UGG</span><span class="text-primary-container">·</span>
+</div>
+</div>
+</div>
+<!-- 4. CATEGORIES SECTION -->
+<section class="max-w-[1440px] mx-auto px-8 py-24">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-[0.14em] text-primary block mb-2">01 / EXPLORAR</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Explora por categoría</h2>
+</div>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors" href="#seleccion">
+          Ver toda la colección →
+        </a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter">
+<!-- 01 Sneakers -->
+<a class="group relative bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-6 h-48 flex flex-col justify-between hover:border-primary-container hover:shadow-[0_4px_16px_rgba(35,26,22,0.06)] transition-all duration-300" href="#seleccion">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm text-primary">01</span>
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-primary group-hover:translate-x-0.5 transition-all">arrow_forward</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Sneakers</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">(32)</p>
+</div>
+<img alt="Sneakers" class="absolute bottom-3 right-3 w-20 h-20 object-contain p-1 group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlQlo_8oax4OKvat4sI6yL0INxIP6Djc6iXcYI3BxlhohsHNaCqDgbY2nEjE5UB-FBYqueMv8ayQZEk5nf6QTO09O3cSsUeAgt9L7KqWnfuYzSheje4QuAV-_MKAjPW0P1EvSMXsHGNCdWc4ispDjs0V-i_k4DuwkMWE7_dCKFMZF8i0-GP6-iLxbPGpzaeuqje98hru5sodVjLo8DIEy_LM4U5giNzeuw8iqWJ6vBoY0hthf7p-pcVL5b4ZpRwQ"/>
+</a>
+<!-- 02 Botas -->
+<a class="group relative bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-6 h-48 flex flex-col justify-between hover:border-primary-container hover:shadow-[0_4px_16px_rgba(35,26,22,0.06)] transition-all duration-300" href="#seleccion">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm text-primary">02</span>
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-primary group-hover:translate-x-0.5 transition-all">arrow_forward</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Botas</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">(9)</p>
+</div>
+<img alt="Botas" class="absolute bottom-3 right-3 w-20 h-20 object-contain p-1 group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDh7tNvCvjlmiTS1_ZpGevb5LDhUQgHatQWOGZ3fkV2xVpj23oPDIlwrcKky6oHl8gkHjT79MM4wFmQtLddS1v4qhI6kPDTRdX2wZGvz36eYocy5wKSGS7mRqEqUWweom_fLkIh8EvncqOzUqSqaJnqm2JqkCB0-v64ixzV3F7BU6NhTbHDK3WYx_MPAdDWD8XMMtzLWpo8DJfMUoyK25XphY1zXv9WyDr5olGMg-BZBRcBD4mleby4g4ZxL4kGWw"/>
+</a>
+<!-- 03 Sandalias -->
+<a class="group relative bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-6 h-48 flex flex-col justify-between hover:border-primary-container hover:shadow-[0_4px_16px_rgba(35,26,22,0.06)] transition-all duration-300" href="#seleccion">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm text-primary">03</span>
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-primary group-hover:translate-x-0.5 transition-all">arrow_forward</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Sandalias</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">(7)</p>
+</div>
+<img alt="Sandalias" class="absolute bottom-3 right-3 w-20 h-20 object-contain p-1 group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAn8ohuPthepgVN6LMnd9z7fCvL1CLJKXGQ_WtOsYi8BrVjxYUO4tKQGFuG4Z704D3n1wluktnDQyxQEYR5tz8tSxMpMFb8mxV6dL61w6vjgKEDdi8MQnDnNAFwCr65dBESCdMnQWBl_w0f0uO1elCslTIxn1Ute58nDYlBMVf8w95XR1nheZhmyzQfCLCcn5pspdPiw_crETc07OwXJ48IEo3LyE8wvl3wrwGOBmtVqIA57SX9CdUpxaGDxSCQtQ"/>
+</a>
+<!-- 04 Formal -->
+<a class="group relative bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-6 h-48 flex flex-col justify-between hover:border-primary-container hover:shadow-[0_4px_16px_rgba(35,26,22,0.06)] transition-all duration-300" href="#seleccion">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm text-primary">04</span>
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-primary group-hover:translate-x-0.5 transition-all">arrow_forward</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Formal</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">(6)</p>
+</div>
+<img alt="Formal" class="absolute bottom-3 right-3 w-20 h-20 object-contain p-1 group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvmAhEH7L7i4SxLUj7Z4HDrqH-fw1f0rocE9w2Eej2iIQZec9RYGZLvxBPVp8xV-gcuxVOQkZ_gWI8deAm--Jsy5NAluHGeVjteDzHW5WCifDro1vPz4e40B6DsD27_TcEpl52yW6mRal-Gm_H3s2wNUlNUJafbE4l9aI6wdruDLNOphwiBDS6pqkHbx7X6O1FPx9nEfq1RRpRA_O5TJEhu8vyrSOOVlnD2Cyd8nv_qJ-hBOMutzl39OGlM7gnEg"/>
+</a>
+<!-- 05 Tacones -->
+<a class="group relative bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-6 h-48 flex flex-col justify-between hover:border-primary-container hover:shadow-[0_4px_16px_rgba(35,26,22,0.06)] transition-all duration-300" href="#seleccion">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm text-primary">05</span>
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-primary group-hover:translate-x-0.5 transition-all">arrow_forward</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Tacones</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">(3)</p>
+</div>
+<img alt="Tacones" class="absolute bottom-3 right-3 w-20 h-20 object-contain p-1 group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8BH00lqpDz39t3-GWQiw-XslueHzjV00ZMT1n7jNJaslMHX7YfFX3kSUzqQ1Qe_dRkp74OzbC6eoRQWFXwsiAAwt5L4_AUrNkkdXOUL4DJGmzMDLpoFhHwR-Qs212MeJkZb-Zrs5S93vm0jCZ-8XyJjIL0Bd06WC6fOqdCcQ0mDS_A6W4Cra2iPDI3K3oCXW-hMiWOTy2QUv-NJnptkylZlU7rtQKn7ybRKMdUkkh9oBkVuN2Q-COyf4qEyK3Uw"/>
+</a>
+</div>
+</section>
+<!-- 5. SELECCIÓN STRIDE SECTION -->
+<section class="max-w-[1440px] mx-auto px-8 pb-24" id="seleccion">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-[0.14em] text-primary block mb-2">02 / CURADURÍA</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Selección Stride</h2>
+</div>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors" href="#">
+          Ver los <span data-catalogo-total>76</span> pares →
+        </a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter" data-catalogo-grid data-endpoint="{{ url_for('catalogo.catalogo') }}">
+{% for _ in range(8) %}
+<div class="group bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden animate-pulse" aria-hidden="true"><div class="aspect-square bg-surface-container-lowest p-8 border-b border-outline-variant/40"><div class="w-full h-full bg-surface-container"></div></div><div class="p-5 space-y-3"><div class="h-3 w-1/3 bg-surface-container"></div><div class="h-4 w-3/4 bg-surface-container"></div><div class="h-3 w-1/2 bg-surface-container"></div></div></div>
+{% endfor %}
+</div>
+<p class="hidden text-center py-10 font-body-sm text-body-sm text-on-surface-variant" data-catalogo-error>Algo salió al cargar el catálogo. <button class="font-label-lg text-label-lg text-primary underline underline-offset-4" type="button" data-catalogo-retry>Reintentar</button></p>
+</section>
+<!-- 6. QUIZ CTA BAND -->
+<section class="relative w-full bg-on-surface text-surface overflow-hidden" id="quiz">
+<!-- Thin concentric arc in cream at 8% opacity -->
+<div class="absolute -right-24 -top-24 w-[520px] h-[520px] rounded-full border border-surface/[0.08] pointer-events-none"></div>
+<div class="max-w-[1440px] mx-auto px-8 py-24 relative z-10">
+<div class="grid grid-cols-12 gap-gutter items-center">
+<div class="col-span-12 lg:col-span-7">
+<h2 class="font-display-lg text-[56px] lg:text-[72px] leading-[1.02] tracking-[-0.02em] font-semibold text-surface">
+              ¿No sabes qué <span class="italic font-medium text-primary-container">buscar</span>?
+            </h2>
+</div>
+<div class="col-span-12 lg:col-span-5 flex flex-col items-start gap-8">
+<p class="font-body-lg text-body-lg text-surface/75 max-w-[38ch]">
+              Tres preguntas. Una selección que entiende la ocasión, el estilo y el color.
+            </p>
+<a class="inline-flex items-center gap-3 px-7 py-3.5 border border-surface/70 text-surface rounded-lg font-label-lg text-label-lg hover:bg-surface hover:text-on-surface transition-all duration-200" href="#quiz">
+<span>Hacer el quiz</span>
+<span>→</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. CÓMO FUNCIONA SECTION -->
+<section class="max-w-[1440px] mx-auto px-8 py-24">
+<div class="mb-12">
+<span class="font-label-sm text-label-sm uppercase tracking-[0.14em] text-primary block mb-2">03 / CÓMO FUNCIONA</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Así funciona</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 border-t border-outline-variant/60">
+<div class="py-10 md:pr-8 border-b md:border-b-0 md:border-r border-outline-variant/60">
+<span class="font-display-lg text-display-lg text-primary-container block mb-4">01</span>
+<h3 class="font-label-lg text-label-lg text-on-surface mb-2">Sube una foto o describe el estilo.</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Nuestro motor visual analiza silueta, materiales y proporciones al instante.</p>
+</div>
+<div class="py-10 md:px-8 border-b md:border-b-0 md:border-r border-outline-variant/60">
+<span class="font-display-lg text-display-lg text-primary-container block mb-4">02</span>
+<h3 class="font-label-lg text-label-lg text-on-surface mb-2">Filtra por color, marca o material.</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Refina la búsqueda editorial entre decenas de boutiques seleccionadas.</p>
+</div>
+<div class="py-10 md:pl-8">
+<span class="font-display-lg text-display-lg text-primary-container block mb-4">03</span>
+<h3 class="font-label-lg text-label-lg text-on-surface mb-2">Encuentra tu par y descubre alternativas.</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Guarda tus favoritos y explora modelos afines con la misma estética.</p>
+</div>
+</div>
+</section>
+</main>
+<!-- 8. FOOTER -->
+<footer class="border-t border-outline-variant/60 bg-surface-container-low/40">
+<div class="max-w-[1440px] mx-auto px-8 pt-20 pb-10">
+<div class="grid grid-cols-12 gap-gutter pb-16">
+<div class="col-span-12 lg:col-span-6">
+<div class="font-display-lg text-[72px] lg:text-[96px] leading-none font-bold tracking-tight text-on-surface mb-3">
+            STRIDE<span class="text-primary-container">.</span>
+</div>
+<p class="font-headline-md text-headline-md italic text-on-surface-variant">Encuentra tu par.</p>
+</div>
+<div class="col-span-6 lg:col-span-3">
+<h4 class="font-label-sm text-label-sm uppercase tracking-[0.14em] text-outline mb-4">Explorar</h4>
+<ul class="space-y-3 font-body-sm text-body-sm text-on-surface-variant">
+<li><a class="hover:text-primary transition-colors" href="#seleccion">Toda la colección</a></li>
+<li><a class="hover:text-primary transition-colors" href="#quiz">Quiz de estilo</a></li>
+<li><a class="hover:text-primary transition-colors" href="#guardados">Tus guardados</a></li>
+</ul>
+</div>
+<div class="col-span-6 lg:col-span-3">
+<h4 class="font-label-sm text-label-sm uppercase tracking-[0.14em] text-outline mb-4">Proyecto</h4>
+<ul class="space-y-3 font-body-sm text-body-sm text-on-surface-variant">
+<li><a class="hover:text-primary transition-colors" href="#">Atribución</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">GitHub</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Contacto</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-6 border-t border-outline-variant/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-label-sm text-label-sm text-outline">
+<span>Catálogo de demostración · StockX vía Packet · Sin afiliación.</span>
+<span>Precios de demostración. No son ofertas reales.</span>
+<span>© 2026 Stride</span>
+</div>
+</div>
+</footer>
+<script src="{{ url_for('static', filename='js/index.js') }}" defer></script>
+</body></html>
