@@ -12,9 +12,9 @@ from decimal import Decimal
 from pathlib import Path
 from uuid import UUID
 
-from flask import Blueprint, abort, jsonify, send_from_directory
+from flask import Blueprint, abort, jsonify, request, send_from_directory
 
-from app.catalogo import Catalogo
+from app.services.catalogo import Catalogo
 
 bp = Blueprint("catalogo", __name__)
 
@@ -28,13 +28,16 @@ MEDIA_DIR = Path(os.getenv("MEDIA_DIR", Path(__file__).resolve().parents[3] / "d
 
 @bp.get("/api/catalogo")
 def catalogo():
-    """Devuelve 20 modelos al azar y el total de zapatos disponibles."""
-    productos = _catalogo.consultar()
-    total = _catalogo.total()
+    """Devuelve 20 modelos (4 por categoría) y los totales por categoría.
+
+    El total general lo suma el frontend a partir de `totales`.
+    """
+    page = request.args.get("page", default=1, type=int)
+    data = _catalogo.consultar(page=page)
 
     # UUID y Decimal no son serializables a JSON: se convierten aquí.
     serializados = []
-    for producto in productos:
+    for producto in data["productos"]:
         item = dict(producto)
         if isinstance(item.get("id"), UUID):
             item["id"] = str(item["id"])
@@ -43,7 +46,10 @@ def catalogo():
         serializados.append(item)
 
     return jsonify({
-        "total": total,
+        "totales": data["totales"],
+        "page": data["page"],
+        "pages": data["pages"],
+        "page_size": data["page_size"],
         "productos": serializados,
     })
 

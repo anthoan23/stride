@@ -139,20 +139,32 @@
 
     const endpoint = grid.dataset.endpoint || "/api/catalogo";
     const totalNode = document.querySelector("[data-catalogo-total]");
+    const paginacion = document.querySelector("[data-catalogo-paginacion]");
     const errorNode = document.querySelector("[data-catalogo-error]");
     const retryNode = document.querySelector("[data-catalogo-retry]");
     const skeletons = Array.from(grid.children);
+    let pageActual = 1;
 
-    async function cargar() {
+    async function cargar(page = 1) {
+      pageActual = page;
       if (errorNode) errorNode.classList.add("hidden");
       grid.innerHTML = skeletons.map((nodo) => nodo.outerHTML).join("");
 
       try {
-        const resp = await fetch(endpoint);
+        const resp = await fetch(`${endpoint}?page=${page}`);
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
 
-        if (totalNode) totalNode.textContent = esCO.format(data.total);
+        /* El total general se suma en el front a partir de los totales
+           por categoría que entrega el backend. */
+        if (data.totales) {
+          const suma = Object.values(data.totales).reduce((a, b) => a + b, 0);
+          if (totalNode) totalNode.textContent = esCO.format(suma);
+          $$("[data-categoria-count]").forEach((nodo) => {
+            const valor = data.totales[nodo.dataset.categoriaCount];
+            if (valor !== undefined) nodo.textContent = `(${esCO.format(valor)})`;
+          });
+        }
 
         grid.innerHTML = data.productos
           .map((producto, index) => cardHTML(producto, index === 0 ? "Nuevo" : null))
@@ -171,14 +183,81 @@
             });
           });
         }
+
+        renderPaginacion(data.page, data.pages);
       } catch (error) {
         grid.innerHTML = "";
+        if (paginacion) paginacion.hidden = true;
         if (errorNode) errorNode.classList.remove("hidden");
       }
     }
 
-    if (retryNode) retryNode.addEventListener("click", cargar);
-    cargar();
+    /* Navegación ‹ 1 … 4 5 6 … n › con ventana y el look del diseño. */
+    function paginasVisibles(page, pages) {
+      const candidatos = new Set([1, pages, page - 1, page, page + 1]);
+      const lista = [...candidatos].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+      const salida = [];
+      let previa = 0;
+      for (const numero of lista) {
+        if (numero - previa > 1) salida.push("…");
+        salida.push(numero);
+        previa = numero;
+      }
+      return salida;
+    }
+
+    function renderPaginacion(page, pages) {
+      if (!paginacion) return;
+      if (!pages || pages <= 1) {
+        paginacion.hidden = true;
+        return;
+      }
+
+      const clases = "inline-flex min-w-[40px] h-10 items-center justify-center rounded-lg border px-3 font-label-sm text-label-sm transition-colors";
+      const inactivo = `${clases} border-outline-variant/60 bg-surface-container-lowest text-on-surface-variant hover:border-primary-container hover:text-primary`;
+      const activa = `${clases} border-primary-container bg-primary-container text-white font-semibold`;
+      const puntitos = "inline-flex min-w-[24px] items-center justify-center font-label-sm text-label-sm text-outline";
+
+      const html = [];
+      html.push(
+        `<button type="button" data-ir="${page - 1}" aria-label="Página anterior" class="${inactivo} ${page <= 1 ? "opacity-40 cursor-not-allowed pointer-events-none" : ""}">` +
+        `<span class="material-symbols-outlined text-[18px]">chevron_left</span></button>`,
+      );
+      for (const item of paginasVisibles(page, pages)) {
+        if (item === "…") {
+          html.push(`<span class="${puntitos}" aria-hidden="true">…</span>`);
+          continue;
+        }
+        const actual = item === page;
+        html.push(
+          `<button type="button" data-ir="${item}" ${actual ? 'aria-current="page"' : ""} ` +
+          `class="${actual ? activa : inactivo}">${item}</button>`,
+        );
+      }
+      html.push(
+        `<button type="button" data-ir="${page + 1}" aria-label="Página siguiente" class="${inactivo} ${page >= pages ? "opacity-40 cursor-not-allowed pointer-events-none" : ""}">` +
+        `<span class="material-symbols-outlined text-[18px]">chevron_right</span></button>`,
+      );
+
+      paginacion.innerHTML = html.join("");
+      paginacion.hidden = false;
+
+      $$("button[data-ir]", paginacion).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const destino = Number(btn.dataset.ir);
+          if (destino >= 1 && destino <= pages && destino !== pageActual) {
+            cargar(destino);
+            const seccion = document.getElementById("seleccion");
+            if (seccion && !reduceMotion) {
+              seccion.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        });
+      });
+    }
+
+    if (retryNode) retryNode.addEventListener("click", () => cargar(pageActual));
+    cargar(1);
   }
 
   /* ------------------------------------------------------------------ init */
