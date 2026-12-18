@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from psycopg.rows import dict_row
 
+from app.helpers.serializacion import fila_json
 from app.services.catalogo import Catalogo
 from app.services.conexion import ConectarBD
 
@@ -59,7 +60,7 @@ class Categoria:
                 """,
                 [categorias, page_size, offset],
             )
-            productos = cur.fetchall()
+            productos = [fila_json(fila) for fila in cur.fetchall()]
 
         with self.bd.conexion().cursor() as cur:
             cur.execute(

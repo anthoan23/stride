@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from psycopg.rows import dict_row
 
+from app.helpers.serializacion import fila_json
 from app.services.conexion import ConectarBD
 
 
@@ -106,7 +107,7 @@ class Catalogo:
 
         with self.bd.conexion().cursor(row_factory=dict_row) as cur:
             cur.execute(sql, params)
-            productos = cur.fetchall()
+            productos = [fila_json(fila) for fila in cur.fetchall()]
 
         totales = self.total()
         pages = max(

@@ -8,9 +8,6 @@ la categoría. Nada viaja por la URL.
 
 from __future__ import annotations
 
-from decimal import Decimal
-from uuid import UUID
-
 from flask import Blueprint, abort, render_template, request
 
 from app.services.catalogo import Catalogo
@@ -47,25 +44,6 @@ ETIQUETAS: dict[str, dict[str, str]] = {
 }
 
 
-def _serializar(productos: list[dict]) -> list[dict]:
-    """UUID y Decimal no son serializables en Jinja/JSON: se convierten."""
-    serializados = []
-    for producto in productos:
-        item = dict(producto)
-        if isinstance(item.get("id"), UUID):
-            item["id"] = str(item["id"])
-        if isinstance(item.get("price_demo"), Decimal):
-            item["price_demo"] = float(item["price_demo"])
-        serializados.append(item)
-    return serializados
-
-
-@bp.app_template_filter("miles")
-def miles(valor: int) -> str:
-    """Formatea números con separador de miles: 10162 -> 10.162."""
-    return f"{valor:,.0f}".replace(",", ".")
-
-
 @bp.post("/categoria")
 def categoria():
     """Recibe la categoría en el body JSON y renderiza su catálogo."""
@@ -90,7 +68,7 @@ def categoria():
         categoria_label=ETIQUETAS_GRUPOS[categoria],
         totales=_catalogo.total(),
         total_grupo=consulta["total_grupo"],
-        productos=_serializar(consulta["productos"]),
+        productos=consulta["productos"],
         page=consulta["page"],
         pages=consulta["pages"],
         grupos=grupos,

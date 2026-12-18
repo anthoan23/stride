@@ -153,7 +153,7 @@
 <h1 class="font-display-lg text-[72px] leading-[1.05] tracking-[-0.02em] font-semibold text-on-surface mb-3">        {{ categoria_label }}
       </h1>
 <p class="font-body-sm text-body-sm text-on-surface-variant">
-        {{ total_grupo|miles }} pares disponibles
+        <span data-miles>{{ total_grupo }}</span> pares disponibles
       </p>
 </section>
 <!-- 4. CATEGORY SWITCHER ROW -->
@@ -161,7 +161,7 @@
 {% for key, label in grupos %}
 {% if key == categoria %}
 <a aria-current="true" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-medium transition-all active:scale-[0.98] cursor-pointer" data-categoria="{{ key }}" href="#">
-        {{ label }} ({{ totales[key]|miles }})
+        {{ label }} (<span data-miles>{{ totales[key] }}</span>)
       </a>
 {% else %}
 <a class="px-4 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:border-outline hover:text-on-surface font-label-md text-label-md transition-all active:scale-[0.98] cursor-pointer" data-categoria="{{ key }}" href="#">
@@ -194,7 +194,7 @@
 <span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
 </button>
 <span class="font-body-sm text-body-sm text-on-surface-variant">
-        {{ total_grupo|miles }} pares
+        <span data-miles>{{ total_grupo }}</span> pares
       </span>
 </section>
 <!-- 7. PRODUCT GRID (4 columns x 3 rows = 12 cards) -->

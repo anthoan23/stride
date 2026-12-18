@@ -8,9 +8,7 @@ catálogo desde `data/images/` (locales, nunca versionadas ni subidas).
 from __future__ import annotations
 
 import os
-from decimal import Decimal
 from pathlib import Path
-from uuid import UUID
 
 from flask import Blueprint, abort, jsonify, request, send_from_directory
 
@@ -35,22 +33,12 @@ def catalogo():
     page = request.args.get("page", default=1, type=int)
     data = _catalogo.consultar(page=page)
 
-    # UUID y Decimal no son serializables a JSON: se convierten aquí.
-    serializados = []
-    for producto in data["productos"]:
-        item = dict(producto)
-        if isinstance(item.get("id"), UUID):
-            item["id"] = str(item["id"])
-        if isinstance(item.get("price_demo"), Decimal):
-            item["price_demo"] = float(item["price_demo"])
-        serializados.append(item)
-
     return jsonify({
         "totales": data["totales"],
         "page": data["page"],
         "pages": data["pages"],
         "page_size": data["page_size"],
-        "productos": serializados,
+        "productos": data["productos"],
     })
 
 

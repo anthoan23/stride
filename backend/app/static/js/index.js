@@ -320,6 +320,16 @@
     });
   }
 
+  /* Los números que Flask renderiza crudos (data-miles) se pintan con
+     formato español aquí: 10162 -> 10.162. Mismo formato que usa el
+     index para sus contadores. */
+  function initMiles() {
+    $$("[data-miles]").forEach((nodo) => {
+      const valor = Number(nodo.textContent);
+      if (Number.isFinite(valor)) nodo.textContent = esCO.format(valor);
+    });
+  }
+
   /* ------------------------------------------------------------------ init */
   function inicializar() {
     initTabs();
@@ -328,6 +338,7 @@
     initCatalogo();
     initCategoriaNav();
     initPaginacionCategoria();
+    initMiles();
   }
 
   document.addEventListener("DOMContentLoaded", inicializar);
