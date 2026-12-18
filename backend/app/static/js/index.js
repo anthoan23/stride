@@ -133,6 +133,68 @@
       </article>`;
   }
 
+  /* ---------------- paginación compartida (look del diseño) -------------- */
+
+  function paginasVisibles(page, pages) {
+    const candidatos = new Set([1, pages, page - 1, page, page + 1]);
+    const lista = [...candidatos].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+    const salida = [];
+    let previa = 0;
+    for (const numero of lista) {
+      if (numero - previa > 1) salida.push("…");
+      salida.push(numero);
+      previa = numero;
+    }
+    return salida;
+  }
+
+  /* Pinta ‹ 1 … 4 5 6 … n › en el contenedor y avisa con onSelect(n). */
+  function renderPaginacion(container, page, pages, onSelect) {
+    if (!container) return;
+    if (!pages || pages <= 1) {
+      container.hidden = true;
+      return;
+    }
+
+    const clases = "inline-flex min-w-[40px] h-10 items-center justify-center rounded-lg border px-3 font-label-sm text-label-sm transition-colors";
+    const inactivo = `${clases} border-outline-variant/60 bg-surface-container-lowest text-on-surface-variant hover:border-primary-container hover:text-primary`;
+    const activa = `${clases} border-primary-container bg-primary-container text-white font-semibold`;
+    const puntitos = "inline-flex min-w-[24px] items-center justify-center font-label-sm text-label-sm text-outline";
+
+    const html = [];
+    html.push(
+      `<button type="button" data-ir="${page - 1}" aria-label="Página anterior" class="${inactivo} ${page <= 1 ? "opacity-40 cursor-not-allowed pointer-events-none" : ""}">` +
+      `<span class="material-symbols-outlined text-[18px]">chevron_left</span></button>`,
+    );
+    for (const item of paginasVisibles(page, pages)) {
+      if (item === "…") {
+        html.push(`<span class="${puntitos}" aria-hidden="true">…</span>`);
+        continue;
+      }
+      const actual = item === page;
+      html.push(
+        `<button type="button" data-ir="${item}" ${actual ? 'aria-current="page"' : ""} ` +
+        `class="${actual ? activa : inactivo}">${item}</button>`,
+      );
+    }
+    html.push(
+      `<button type="button" data-ir="${page + 1}" aria-label="Página siguiente" class="${inactivo} ${page >= pages ? "opacity-40 cursor-not-allowed pointer-events-none" : ""}">` +
+      `<span class="material-symbols-outlined text-[18px]">chevron_right</span></button>`,
+    );
+
+    container.innerHTML = html.join("");
+    container.hidden = false;
+
+    $$("button[data-ir]", container).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const destino = Number(btn.dataset.ir);
+        if (destino >= 1 && destino <= pages && destino !== page) {
+          onSelect(destino);
+        }
+      });
+    });
+  }
+
   function initCatalogo() {
     const grid = document.querySelector("[data-catalogo-grid]");
     if (!grid) return;
@@ -184,7 +246,13 @@
           });
         }
 
-        renderPaginacion(data.page, data.pages);
+        renderPaginacion(paginacion, data.page, data.pages, (destino) => {
+          cargar(destino);
+          const seccion = document.getElementById("seleccion");
+          if (seccion && !reduceMotion) {
+            seccion.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
       } catch (error) {
         grid.innerHTML = "";
         if (paginacion) paginacion.hidden = true;
@@ -192,79 +260,75 @@
       }
     }
 
-    /* Navegación ‹ 1 … 4 5 6 … n › con ventana y el look del diseño. */
-    function paginasVisibles(page, pages) {
-      const candidatos = new Set([1, pages, page - 1, page, page + 1]);
-      const lista = [...candidatos].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
-      const salida = [];
-      let previa = 0;
-      for (const numero of lista) {
-        if (numero - previa > 1) salida.push("…");
-        salida.push(numero);
-        previa = numero;
-      }
-      return salida;
-    }
-
-    function renderPaginacion(page, pages) {
-      if (!paginacion) return;
-      if (!pages || pages <= 1) {
-        paginacion.hidden = true;
-        return;
-      }
-
-      const clases = "inline-flex min-w-[40px] h-10 items-center justify-center rounded-lg border px-3 font-label-sm text-label-sm transition-colors";
-      const inactivo = `${clases} border-outline-variant/60 bg-surface-container-lowest text-on-surface-variant hover:border-primary-container hover:text-primary`;
-      const activa = `${clases} border-primary-container bg-primary-container text-white font-semibold`;
-      const puntitos = "inline-flex min-w-[24px] items-center justify-center font-label-sm text-label-sm text-outline";
-
-      const html = [];
-      html.push(
-        `<button type="button" data-ir="${page - 1}" aria-label="Página anterior" class="${inactivo} ${page <= 1 ? "opacity-40 cursor-not-allowed pointer-events-none" : ""}">` +
-        `<span class="material-symbols-outlined text-[18px]">chevron_left</span></button>`,
-      );
-      for (const item of paginasVisibles(page, pages)) {
-        if (item === "…") {
-          html.push(`<span class="${puntitos}" aria-hidden="true">…</span>`);
-          continue;
-        }
-        const actual = item === page;
-        html.push(
-          `<button type="button" data-ir="${item}" ${actual ? 'aria-current="page"' : ""} ` +
-          `class="${actual ? activa : inactivo}">${item}</button>`,
-        );
-      }
-      html.push(
-        `<button type="button" data-ir="${page + 1}" aria-label="Página siguiente" class="${inactivo} ${page >= pages ? "opacity-40 cursor-not-allowed pointer-events-none" : ""}">` +
-        `<span class="material-symbols-outlined text-[18px]">chevron_right</span></button>`,
-      );
-
-      paginacion.innerHTML = html.join("");
-      paginacion.hidden = false;
-
-      $$("button[data-ir]", paginacion).forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const destino = Number(btn.dataset.ir);
-          if (destino >= 1 && destino <= pages && destino !== pageActual) {
-            cargar(destino);
-            const seccion = document.getElementById("seleccion");
-            if (seccion && !reduceMotion) {
-              seccion.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
-          }
-        });
-      });
-    }
-
     if (retryNode) retryNode.addEventListener("click", () => cargar(pageActual));
     cargar(1);
   }
 
+  /* ---------- navegación por categoría (POST JSON, sin URL) ------------ */
+  /* El click envía {"categoria": ..., "page": N}; Flask responde con el
+     HTML de la categoría renderizado y el front reemplaza el body. */
+
+  async function irACategoria(categoria, page = 1) {
+    try {
+      const resp = await fetch("/categoria", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ categoria, page }),
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const html = await resp.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      document.title = doc.title;
+      document.body.replaceWith(document.importNode(doc.body, true));
+      /* Los <script> que viajan en el HTML nuevo no se ejecutan: el
+         navegador los trae inertes al venir de un DOMParser. Re-iniciamos
+         a mano para que el body nuevo tenga chips y paginación vivos. */
+      inicializar();
+      window.scrollTo(0, 0);
+    } catch (error) {
+      console.error("No pudimos cargar la categoría:", error);
+    }
+  }
+
+  function initCategoriaNav() {
+    /* En el body (no en document): el body se reemplaza al navegar, así
+       el listener viejo muere con él y no se acumulan copias. */
+    document.body.addEventListener("click", async (event) => {
+      const categoriaBtn = event.target.closest("[data-categoria]");
+      if (!categoriaBtn) return;
+      event.preventDefault();
+      const categoria = categoriaBtn.dataset.categoria;
+      if (!categoria) return;
+      await irACategoria(categoria, 1);
+    });
+  }
+
+  /* La vista de categoría usa la MISMA paginación del index: el nav
+     llega vacío desde Flask (data-page / data-pages) y este módulo lo
+     pinta con el mismo render compartido. */
+  function initPaginacionCategoria() {
+    const paginacion = document.querySelector("[data-paginacion]");
+    if (!paginacion || paginacion.dataset.pages === "") return;
+
+    const page = Number(paginacion.dataset.page) || 1;
+    const pages = Number(paginacion.dataset.pages) || 1;
+    const categoria = document.body.dataset.categoriaActiva;
+    if (!categoria) return;
+
+    renderPaginacion(paginacion, page, pages, (destino) => {
+      irACategoria(categoria, destino);
+    });
+  }
+
   /* ------------------------------------------------------------------ init */
-  document.addEventListener("DOMContentLoaded", () => {
+  function inicializar() {
     initTabs();
     initQuickQueries();
     initRotatingPlaceholder();
     initCatalogo();
-  });
+    initCategoriaNav();
+    initPaginacionCategoria();
+  }
+
+  document.addEventListener("DOMContentLoaded", inicializar);
 })();

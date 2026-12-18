@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>{{ categoria_label }} — Catálogo | Stride</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed-dim": "#f6b9a1",
+            "on-secondary": "#ffffff",
+            "inverse-on-surface": "#ffede7",
+            "surface": "#fff8f6",
+            "on-surface": "#231a16",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#370e00",
+            "outline-variant": "#dcc1b7",
+            "secondary-container": "#ffc1a9",
+            "on-tertiary": "#ffffff",
+            "surface-bright": "#fff8f6",
+            "surface-container-lowest": "#ffffff",
+            "error": "#ba1a1a",
+            "surface-tint": "#9b441e",
+            "on-background": "#231a16",
+            "on-tertiary-container": "#fafdff",
+            "outline": "#89726a",
+            "on-secondary-fixed-variant": "#663c2b",
+            "on-secondary-fixed": "#321205",
+            "surface-container-high": "#f7e4de",
+            "surface-container-low": "#fff1ec",
+            "tertiary-fixed": "#b6ebff",
+            "secondary": "#825340",
+            "on-primary-fixed-variant": "#7c2e07",
+            "primary-fixed-dim": "#ffb599",
+            "primary": "#98421c",
+            "inverse-primary": "#ffb599",
+            "primary-fixed": "#ffdbce",
+            "surface-container-highest": "#f1dfd9",
+            "background": "#fff8f6",
+            "surface-variant": "#f1dfd9",
+            "on-secondary-container": "#7a4c3a",
+            "on-error-container": "#93000a",
+            "tertiary-fixed-dim": "#82d1ed",
+            "primary-container": "#b85932",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#56433c",
+            "surface-dim": "#e8d6d0",
+            "on-tertiary-fixed": "#001f28",
+            "secondary-fixed": "#ffdbce",
+            "tertiary": "#00657c",
+            "on-primary-container": "#fffbff",
+            "surface-container": "#fdeae4",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed-variant": "#004e60",
+            "tertiary-container": "#247e98",
+            "inverse-surface": "#392e2a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "gutter": "1.5rem",
+            "space-xl": "2.5rem",
+            "margin": "2rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Playfair Display"],
+            "display-lg-mobile": ["Playfair Display"],
+            "headline-sm": ["Playfair Display"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-md": ["Playfair Display"],
+            "body-sm": ["Inter"],
+            "display-lg": ["Playfair Display"]
+          },
+          "fontSize": {
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "500" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body data-categoria-activa="{{ categoria }}" class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- 1. HEADER -->
+<header class="sticky top-0 z-30 w-full bg-surface/95 backdrop-blur-sm border-b border-outline-variant/50">
+<div class="max-w-[1440px] mx-auto px-8 py-5 flex items-center justify-between">
+<a class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface flex items-baseline" href="#">
+        STRIDE<span class="text-primary-container">.</span>
+</a>
+<nav aria-label="Navegación principal" class="flex items-center gap-8">
+<a class="font-label-sm text-label-sm tracking-[0.12em] text-on-surface font-semibold flex items-center gap-1.5 transition-colors hover:text-primary-container" href="#">
+          BUSCAR
+          <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-primary-container inline-block"></span>
+</a>
+<a class="font-label-sm text-label-sm tracking-[0.12em] text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+          QUIZ
+        </a>
+<a class="font-label-sm text-label-sm tracking-[0.12em] text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5" href="#">
+<span class="material-symbols-outlined text-[15px]">favorite</span>
+          GUARDADOS
+        </a>
+</nav>
+</div>
+</header>
+<main class="max-w-[1440px] mx-auto px-8 pt-8 pb-20">
+<!-- 2. BREADCRUMB ROW -->
+<nav aria-label="Ruta de navegación" class="flex items-center gap-2 font-body-sm text-body-sm mb-8">
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">Inicio</a>
+<span class="text-outline-variant">/</span>
+<span class="text-on-surface font-medium">{{ categoria_label }}</span>
+</nav>
+<!-- 3. TITLE BLOCK -->
+<section class="mb-8">
+<div class="flex items-center gap-3 mb-3">
+<span class="w-6 h-[2px] bg-primary-container inline-block"></span>
+<span class="font-label-sm text-label-sm tracking-[0.14em] text-primary-container font-semibold">CATÁLOGO / CATEGORÍA</span>
+</div>
+<h1 class="font-display-lg text-[72px] leading-[1.05] tracking-[-0.02em] font-semibold text-on-surface mb-3">        {{ categoria_label }}
+      </h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        {{ total_grupo|miles }} pares disponibles
+      </p>
+</section>
+<!-- 4. CATEGORY SWITCHER ROW -->
+<section aria-label="Categorías" class="flex flex-wrap items-center gap-2.5 mb-8">
+{% for key, label in grupos %}
+{% if key == categoria %}
+<a aria-current="true" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-medium transition-all active:scale-[0.98] cursor-pointer" data-categoria="{{ key }}" href="#">
+        {{ label }} ({{ totales[key]|miles }})
+      </a>
+{% else %}
+<a class="px-4 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:border-outline hover:text-on-surface font-label-md text-label-md transition-all active:scale-[0.98] cursor-pointer" data-categoria="{{ key }}" href="#">
+        {{ label }}
+      </a>
+{% endif %}
+{% endfor %}
+</section>
+<!-- 5. SEARCH BAR ROW -->
+<section class="mb-6">
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-2 flex items-center gap-2">
+<div class="flex-1 flex items-center gap-3 pl-3">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">search</span>
+<input class="w-full bg-transparent border-0 focus:ring-0 p-0 font-body-md text-body-md text-on-surface placeholder:text-outline" placeholder="Busca por modelo, marca o estilo..." type="text"/>
+</div>
+<button class="px-6 py-2.5 rounded-lg bg-on-surface text-surface font-label-lg text-label-lg hover:bg-inverse-surface transition-all active:scale-[0.98]" type="button">
+          Buscar
+        </button>
+<button class="px-4 py-2.5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest text-on-surface hover:border-outline font-label-lg text-label-lg flex items-center gap-2 transition-all active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[18px]">photo_camera</span>
+          Por foto
+        </button>
+</div>
+</section>
+<!-- 6. TOOLBAR ROW -->
+<section class="flex items-center justify-between pb-5 mb-6 border-b border-outline-variant/40">
+<button class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 font-body-sm text-body-sm text-on-surface hover:border-outline transition-colors" type="button">
+<span class="text-on-surface-variant">Ordenar por:</span>
+<span class="font-medium">Relevancia</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+</button>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+        {{ total_grupo|miles }} pares
+      </span>
+</section>
+<!-- 7. PRODUCT GRID (4 columns x 3 rows = 12 cards) -->
+<section aria-label="Listado de {{ categoria_label }}" class="grid grid-cols-4 gap-6 mb-14">
+{% for p in productos %}
+<article class="group bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden transition-all hover:border-outline/70">
+<div class="relative aspect-square bg-surface-container-low p-6 flex items-center justify-center">
+{% if loop.first %}<span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-lg bg-tertiary-fixed/70 text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">Nuevo</span>{% endif %}
+<img alt="{{ p.brand }} {{ p.name }}" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]" src="{{ p.image_url }}"/>
+</div>
+<div class="p-5">
+<p class="font-label-sm text-label-sm tracking-[0.08em] text-on-surface-variant mb-1">{{ p.brand|upper }}</p>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-1 truncate">{{ p.name }}</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">{{ etiquetas.colores.get(p.color, p.color) }} · {{ etiquetas.materiales.get(p.material, p.material) }}</p>
+<div class="flex items-baseline justify-between pt-3 border-t border-outline-variant/35">
+<span class="font-label-lg text-label-lg text-on-surface">${{ '%.2f'|format(p.price_demo) }}</span>
+<span class="font-label-sm text-label-sm text-outline">Precio demo</span>
+</div>
+</div>
+</article>
+{% endfor %}
+</section>
+<!-- 8. PAGINATION (la construye index.js, igual que en el index) -->
+<nav aria-label="Paginación" class="flex items-center justify-center gap-2" data-paginacion data-page="{{ page }}" data-pages="{{ pages }}" hidden></nav>
+</main>
+<!-- 9. FOOTER -->
+<footer class="bg-surface-container-low border-t border-outline-variant/50">
+<div class="max-w-[1440px] mx-auto px-8 pt-14 pb-10">
+<div class="flex flex-col md:flex-row justify-between gap-12 pb-12 border-b border-outline-variant/40">
+<div>
+<a class="font-display-lg text-display-lg font-bold tracking-tight text-on-surface inline-block mb-2" href="#">
+            STRIDE<span class="text-primary-container">.</span>
+</a>
+<p class="font-headline-sm text-headline-sm italic text-on-surface-variant">
+            Encuentra tu par.
+          </p>
+</div>
+<div class="flex gap-20">
+<div>
+<h3 class="font-label-sm text-label-sm tracking-[0.12em] text-on-surface-variant font-semibold mb-4">EXPLORAR</h3>
+<ul class="space-y-2.5 font-body-sm text-body-sm">
+<li><a class="text-on-surface hover:text-primary-container transition-colors" href="#">Toda la colección</a></li>
+<li><a class="text-on-surface hover:text-primary-container transition-colors" href="#">Quiz de estilo</a></li>
+<li><a class="text-on-surface hover:text-primary-container transition-colors" href="#">Tus guardados</a></li>
+</ul>
+</div>
+<div>
+<h3 class="font-label-sm text-label-sm tracking-[0.12em] text-on-surface-variant font-semibold mb-4">PROYECTO</h3>
+<ul class="space-y-2.5 font-body-sm text-body-sm">
+<li><a class="text-on-surface hover:text-primary-container transition-colors" href="#">Atribución</a></li>
+<li><a class="text-on-surface hover:text-primary-container transition-colors" href="#">GitHub</a></li>
+<li><a class="text-on-surface hover:text-primary-container transition-colors" href="#">Contacto</a></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="pt-6 flex flex-wrap items-center justify-between gap-4 font-label-sm text-label-sm text-on-surface-variant">
+<span>Catálogo de demostración · StockX vía Packet · Sin afiliación.</span>
+<span>Precios de demostración. No son ofertas reales.</span>
+<span>© 2026 Stride</span>
+</div>
+</div>
+</footer>
+<script src="{{ url_for('static', filename='js/index.js') }}" defer></script>
+</body></html>
