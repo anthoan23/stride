@@ -114,7 +114,7 @@
       ? `<span class="absolute top-4 left-4 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2.5 py-0.5 rounded-lg">${badge}</span>`
       : "";
     return `
-      <article class="group bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden flex flex-col hover:border-outline transition-colors">
+      <article data-producto="${producto.id}" class="group cursor-pointer bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden flex flex-col hover:border-outline transition-colors">
         <div class="relative aspect-square bg-surface-container-lowest p-8 border-b border-outline-variant/40">
           ${badgeHTML}
           <img alt="${producto.brand} ${producto.name}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" src="${producto.image_url}">
@@ -265,15 +265,14 @@
   }
 
   /* ---------- navegación por categoría (POST JSON, sin URL) ------------ */
-  /* El click envía {"categoria": ..., "page": N}; Flask responde con el
-     HTML de la categoría renderizado y el front reemplaza el body. */
-
-  async function irACategoria(categoria, page = 1) {
+  /* El POST con body JSON devuelve el HTML de la vista (categoría o
+     detalle) y el front reemplaza el body: la URL nunca cambia. */
+  async function cargarVista(endpoint, body, fallo) {
     try {
-      const resp = await fetch("/categoria", {
+      const resp = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ categoria, page }),
+        body: JSON.stringify(body),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const html = await resp.text();
@@ -282,12 +281,20 @@
       document.body.replaceWith(document.importNode(doc.body, true));
       /* Los <script> que viajan en el HTML nuevo no se ejecutan: el
          navegador los trae inertes al venir de un DOMParser. Re-iniciamos
-         a mano para que el body nuevo tenga chips y paginación vivos. */
+         a mano para que el body nuevo tenga sus módulos vivos. */
       inicializar();
       window.scrollTo(0, 0);
     } catch (error) {
-      console.error("No pudimos cargar la categoría:", error);
+      console.error(fallo, error);
     }
+  }
+
+  function irACategoria(categoria, page = 1) {
+    return cargarVista("/categoria", { categoria, page }, "No pudimos cargar la categoría:");
+  }
+
+  function irADetalle(id) {
+    return cargarVista("/detalle", { id }, "No pudimos cargar el detalle:");
   }
 
   function initCategoriaNav() {
@@ -320,6 +327,78 @@
     });
   }
 
+  /* Las tarjetas de producto (grid del index, categoría y "Más como
+     este" del detalle) abren la ficha con POST /detalle. En el body,
+     para que el listener muera con el body al navegar. El enlace
+     "Inicio" del breadcrumb recarga (la URL siempre es /). */
+  function initProductoNav() {
+    document.body.addEventListener("click", async (event) => {
+      if (event.target.closest("[data-inicio]")) {
+        event.preventDefault();
+        location.reload();
+        return;
+      }
+      const card = event.target.closest("[data-producto]");
+      if (!card) return;
+      event.preventDefault();
+      const id = card.dataset.producto;
+      if (!id) return;
+      await irADetalle(id);
+    });
+  }
+
+  /* Módulos interactivos de la ficha: modal de demostración y botón
+     Guardar (solo en memoria; la vista de guardados es otra pantalla). */
+  const guardados = new Set();
+
+  function initDetalle() {
+    const modal = document.getElementById("demoModal");
+    const availabilityBtn = document.getElementById("availabilityBtn");
+    if (!modal || !availabilityBtn) return;
+
+    const abrirModal = () => {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+    const cerrarModal = () => {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    availabilityBtn.addEventListener("click", abrirModal);
+    $("#closeModalBtn").addEventListener("click", cerrarModal);
+    $("#confirmModalBtn").addEventListener("click", cerrarModal);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) cerrarModal();
+    });
+
+    const saveBtn = document.getElementById("saveBtn");
+    const saveIcon = document.getElementById("saveIcon");
+    const saveText = document.getElementById("saveText");
+    const id = document.body.dataset.productoActivo;
+    if (!saveBtn || !saveIcon || !saveText || !id) return;
+
+    const marcar = (guardado) => {
+      saveIcon.style.fontVariationSettings = guardado
+        ? "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20"
+        : "'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20";
+      saveBtn.classList.toggle("border-primary", guardado);
+      saveBtn.classList.toggle("text-primary", guardado);
+      saveText.textContent = guardado ? "Guardado" : "Guardar";
+    };
+
+    marcar(guardados.has(id));
+    saveBtn.addEventListener("click", () => {
+      if (guardados.has(id)) {
+        guardados.delete(id);
+        marcar(false);
+      } else {
+        guardados.add(id);
+        marcar(true);
+      }
+    });
+  }
+
   /* Los números que Flask renderiza crudos (data-miles) se pintan con
      formato español aquí: 10162 -> 10.162. Mismo formato que usa el
      index para sus contadores. */
@@ -337,8 +416,10 @@
     initRotatingPlaceholder();
     initCatalogo();
     initCategoriaNav();
+    initProductoNav();
     initPaginacionCategoria();
     initMiles();
+    initDetalle();
   }
 
   document.addEventListener("DOMContentLoaded", inicializar);

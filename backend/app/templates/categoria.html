@@ -200,7 +200,7 @@
 <!-- 7. PRODUCT GRID (4 columns x 3 rows = 12 cards) -->
 <section aria-label="Listado de {{ categoria_label }}" class="grid grid-cols-4 gap-6 mb-14">
 {% for p in productos %}
-<article class="group bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden transition-all hover:border-outline/70">
+<article class="group cursor-pointer bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden transition-all hover:border-outline/70" data-producto="{{ p.id }}">
 <div class="relative aspect-square bg-surface-container-low p-6 flex items-center justify-center">
 {% if loop.first %}<span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-lg bg-tertiary-fixed/70 text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">Nuevo</span>{% endif %}
 <img alt="{{ p.brand }} {{ p.name }}" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]" src="{{ p.image_url }}"/>
