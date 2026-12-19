@@ -2,7 +2,8 @@
    Stride — index.js
    Interacciones y animaciones del front servido por el backend.
    El catálogo se alimenta de GET /api/catalogo (fetch nativo, sin
-   librerías). Todo lo demás es maqueta visual.
+   librerías) y el buscador por texto de POST /buscar (búsqueda
+   híbrida en Qdrant). La búsqueda por foto sigue en maqueta.
    ========================================================================== */
 
 (() => {
@@ -35,6 +36,9 @@
   }
 
   /* --------------------- sugerencias del buscador ------------------------- */
+  /* Las sugerencias rellenan el input; si el formulario trae
+     data-submit-on-quick (vista de búsqueda), además lo envían: un
+     clic sobre una sugerencia ejecuta la búsqueda directamente. */
   function initQuickQueries() {
     const searchInput = document.getElementById("search-input");
     const tabTexto = document.getElementById("tab-texto");
@@ -44,6 +48,10 @@
         if (searchInput) {
           searchInput.value = btn.dataset.query;
           searchInput.focus();
+          const form = searchInput.closest("form");
+          if (form && form.hasAttribute("data-submit-on-quick")) {
+            form.requestSubmit();
+          }
         }
       });
     });
@@ -297,6 +305,27 @@
     return cargarVista("/detalle", { id }, "No pudimos cargar el detalle:");
   }
 
+  /* ---------- búsqueda por texto (POST /buscar, sin URL) -------------- */
+  /* Igual que categoría y detalle: el POST con body JSON devuelve el
+     HTML de la vista de resultados y el front reemplaza el body. La
+     consulta viaja al backend, que la convierte en vector CLIP y
+     consulta la búsqueda híbrida de Qdrant. */
+  function initBuscar() {
+    const form = document.getElementById("panel-texto");
+    const input = document.getElementById("search-input");
+    if (!form || !input) return;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const query = input.value.trim();
+      if (!query) {
+        input.focus();
+        return;
+      }
+      await cargarVista("/buscar", { query }, "No pudimos realizar la búsqueda:");
+    });
+  }
+
   function initCategoriaNav() {
     /* En el body (no en document): el body se reemplaza al navegar, así
        el listener viejo muere con él y no se acumulan copias. */
@@ -415,6 +444,7 @@
     initQuickQueries();
     initRotatingPlaceholder();
     initCatalogo();
+    initBuscar();
     initCategoriaNav();
     initProductoNav();
     initPaginacionCategoria();
