@@ -24,5 +24,9 @@ logs:
 build:
 	docker compose build
 
+# Exporta el lock a requirements.txt (runtime de Docker). El filtro
+# excluye nvidia-* y triton: son dependencias CUDA de la rueda de torch
+# en PyPI y el Dockerfile instala torch desde el índice CPU, que no las
+# necesita (proyecto CPU-only).
 requirements:
-	cd backend && uv export --frozen --no-dev --format requirements-txt --no-hashes > requirements.txt
+	cd backend && uv export --frozen --no-dev --format requirements-txt --no-hashes | grep -vE '^(nvidia-|pytorch-triton|triton==)' > requirements.txt

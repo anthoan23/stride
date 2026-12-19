@@ -12,6 +12,10 @@ services:
     volumes:
       # Imágenes del catálogo: se sirven desde el disco, nunca se versionan.
       - ./data/images:/app/media:ro
+      # Cache de modelos (CLIP de Hugging Face + BM25 de fastembed):
+      # la primera búsqueda los descarga (~600 MB) y este volumen evita
+      # repetir la descarga en cada recreación del contenedor.
+      - hf_cache:/app/.cache
     # Los valores de `environment` tienen prioridad sobre el `.env` que
     # carga la aplicación con python-dotenv.
     env_file:
@@ -55,3 +59,4 @@ services:
 volumes:
   pg_data:
   qdrant_data:
+  hf_cache:
