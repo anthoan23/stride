@@ -1,0 +1,10 @@
+# Entorno y cachés
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Datos locales generados
+data/

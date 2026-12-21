@@ -1,0 +1,12 @@
+services:
+  web:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    # Desarrollo: el código vive en el host (los edits entran al instante)
+    # y gunicorn --reload reinicia el worker al detectar cambios en .py.
+    # Las dependencias sí viven en la imagen: si cambian, `make up` reconstruye.
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/wsgi.py:/app/wsgi.py
+    command: gunicorn --reload --bind 0.0.0.0:8000 wsgi:app

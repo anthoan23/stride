@@ -1,0 +1,27 @@
+[project]
+name = "stride"
+version = "0.1.0"
+description = "Scaffold de calculadora web con Flask: el front envía los números y el backend los suma."
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.1",
+    "gunicorn>=23.0",
+    # Recarga instantánea de gunicorn --reload (inotify en vez de polling).
+    "watchfiles>=1.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.9",
+]
+
+[tool.uv]
+# Es una aplicación, no una librería: uv sync solo instala dependencias.
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stride · Calculadora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}" />
+  </head>
+  <body>
+    <main class="tarjeta">
+      <h1>Calculadora</h1>
+      <p class="subtitulo">El front envía los números; el backend los suma.</p>
+
+      <form id="formulario">
+        <label for="a">Número A</label>
+        <input id="a" name="a" type="number" step="any" required />
+        <label for="b">Número B</label>
+        <input id="b" name="b" type="number" step="any" required />
+        <button type="submit">Sumar</button>
+      </form>
+
+      <p id="resultado" class="resultado" hidden></p>
+    </main>
+
+    <script>
+      const formulario = document.getElementById("formulario");
+      const resultado = document.getElementById("resultado");
+
+      formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const a = parseFloat(document.getElementById("a").value);
+        const b = parseFloat(document.getElementById("b").value);
+
+        try {
+          const respuesta = await fetch("/api/sumar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ a, b }),
+          });
+          const datos = await respuesta.json();
+
+          resultado.hidden = false;
+          if (respuesta.ok) {
+            resultado.textContent = `Resultado: ${datos.resultado}`;
+            resultado.classList.remove("error");
+          } else {
+            resultado.textContent = datos.error ?? "Error inesperado.";
+            resultado.classList.add("error");
+          }
+        } catch {
+          resultado.hidden = false;
+          resultado.textContent = "No se pudo contactar al servidor.";
+          resultado.classList.add("error");
+        }
+      });
+    </script>
+  </body>
+</html>
