@@ -3,54 +3,60 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Stride · Calculadora</title>
+    <title>Stride · Marcas</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}" />
   </head>
   <body>
     <main class="tarjeta">
-      <h1>Calculadora</h1>
-      <p class="subtitulo">El front envía los números; el backend los suma.</p>
+      <h1>Marcas</h1>
+      <p class="subtitulo">Los registros vienen de PostgreSQL.</p>
 
-      <form id="formulario">
-        <label for="a">Número A</label>
-        <input id="a" name="a" type="number" step="any" required />
-        <label for="b">Número B</label>
-        <input id="b" name="b" type="number" step="any" required />
-        <button type="submit">Sumar</button>
-      </form>
+      <button id="mostrar" type="button">Mostrar marcas</button>
 
-      <p id="resultado" class="resultado" hidden></p>
+      <ul id="lista" class="marcas"></ul>
+      <p id="mensaje" class="resultado" hidden></p>
     </main>
 
     <script>
-      const formulario = document.getElementById("formulario");
-      const resultado = document.getElementById("resultado");
+      const boton = document.getElementById("mostrar");
+      const lista = document.getElementById("lista");
+      const mensaje = document.getElementById("mensaje");
 
-      formulario.addEventListener("submit", async (evento) => {
-        evento.preventDefault();
-        const a = parseFloat(document.getElementById("a").value);
-        const b = parseFloat(document.getElementById("b").value);
+      boton.addEventListener("click", async () => {
+        lista.replaceChildren();
+        mensaje.hidden = true;
+        mensaje.classList.remove("error");
+        boton.disabled = true;
+        boton.textContent = "Cargando…";
 
         try {
-          const respuesta = await fetch("/api/sumar", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ a, b }),
-          });
+          const respuesta = await fetch("/api/marcas");
           const datos = await respuesta.json();
 
-          resultado.hidden = false;
-          if (respuesta.ok) {
-            resultado.textContent = `Resultado: ${datos.resultado}`;
-            resultado.classList.remove("error");
-          } else {
-            resultado.textContent = datos.error ?? "Error inesperado.";
-            resultado.classList.add("error");
+          if (!respuesta.ok) {
+            mensaje.textContent = datos.error ?? "Error inesperado.";
+            mensaje.classList.add("error");
+            mensaje.hidden = false;
+            return;
+          }
+
+          for (const marca of datos.marcas) {
+            const item = document.createElement("li");
+            item.textContent = `${marca.id}. ${marca.nombre}`;
+            lista.append(item);
+          }
+
+          if (datos.marcas.length === 0) {
+            mensaje.textContent = "No hay marcas registradas.";
+            mensaje.hidden = false;
           }
         } catch {
-          resultado.hidden = false;
-          resultado.textContent = "No se pudo contactar al servidor.";
-          resultado.classList.add("error");
+          mensaje.textContent = "No se pudo contactar al servidor.";
+          mensaje.classList.add("error");
+          mensaje.hidden = false;
+        } finally {
+          boton.disabled = false;
+          boton.textContent = "Mostrar marcas";
         }
       });
     </script>

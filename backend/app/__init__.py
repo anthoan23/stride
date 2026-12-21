@@ -9,8 +9,8 @@ def create_app() -> Flask:
     # Desarrollo: recarga las plantillas en cada petición, sin reiniciar.
     app.config["TEMPLATES_AUTO_RELOAD"] = True
 
-    from app.blueprints.calculadora import bp as calculadora_bp
+    from app.blueprints.marcas import bp as marcas_bp
 
-    app.register_blueprint(calculadora_bp)
+    app.register_blueprint(marcas_bp)
 
     return app

@@ -3,6 +3,12 @@ services:
     build: ./backend
     ports:
       - "8000:8000"
+    # El .env alimenta las variables de la app; host/puerto se fijan para
+    # la red interna de compose (la BD es el servicio `db`).
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
     # Desarrollo: el código vive en el host (los edits entran al instante)
     # y gunicorn --reload reinicia el worker al detectar cambios en .py.
     # Las dependencias sí viven en la imagen: si cambian, `make up` reconstruye.
@@ -10,3 +16,28 @@ services:
       - ./backend/app:/app/app
       - ./backend/wsgi.py:/app/wsgi.py
     command: gunicorn --reload --bind 0.0.0.0:8000 wsgi:app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      # Se ejecuta solo en el primer arranque del volumen de datos.
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01_marca.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  dbdata:

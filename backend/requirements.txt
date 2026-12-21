@@ -21,8 +21,18 @@ markupsafe==3.0.4
     #   flask
     #   jinja2
     #   werkzeug
+psycopg==3.3.10
+    # via stride
+psycopg-binary==3.3.10 ; implementation_name != 'pypy'
+    # via psycopg
+python-dotenv==1.2.4
+    # via stride
 typing-extensions==4.16.0 ; python_full_version < '3.15'
-    # via anyio
+    # via
+    #   anyio
+    #   psycopg
+tzdata==2026.6 ; sys_platform == 'win32'
+    # via psycopg
 watchfiles==1.3.0
     # via stride
 werkzeug==3.1.9
