@@ -1,7 +1,8 @@
 """Consultas de catálogo: lógica pura sobre PostgreSQL, sin Flask.
 
-Toda consulta abre una conexión vía Conexion y la cierra al terminar.
-Los filtros se construyen con parámetros (%s) — nunca interpolados.
+La clase guarda una instancia de Conexion y cada consulta la usa
+directamente: abre, consulta y cierra. Los filtros se construyen con
+parámetros (%s) — nunca interpolados.
 """
 
 from app.services.conexion import Conexion
@@ -16,17 +17,15 @@ ORDENES = {
 }
 
 
-def _conexion():
-    servicio = Conexion()
-    return servicio, servicio.conectar()
-
-
-def _cerrar(servicio):
-    servicio.desconectar()
-
-
 class Catalogo:
-    """Acceso de solo lectura al catálogo."""
+    """Acceso de solo lectura al catálogo.
+
+    Usa directamente una instancia de Conexion: la conexión se abre
+    al consultar y se cierra al terminar.
+    """
+
+    def __init__(self):
+        self.conexion = Conexion()
 
     # ── listado con filtros ────────────────────────────────────────────
 
@@ -44,7 +43,7 @@ class Catalogo:
         material=None,
     ):
         """Devuelve (productos, total, paginas) aplicando filtros y búsqueda."""
-        servicio, con = _conexion()
+        con = self.conexion.conectar()
         try:
             clausulas, params = [], []
             if texto:
@@ -132,12 +131,12 @@ class Catalogo:
             productos = [self._a_producto(f) for f in filas]
             return productos, total, paginas
         finally:
-            _cerrar(servicio)
+            self.conexion.desconectar()
 
     # ── detalle ────────────────────────────────────────────────────────
 
     def detalle(self, producto_id: int):
-        servicio, con = _conexion()
+        con = self.conexion.conectar()
         try:
             fila = con.execute(
                 """
@@ -208,11 +207,11 @@ class Catalogo:
             ]
             return producto
         finally:
-            _cerrar(servicio)
+            self.conexion.desconectar()
 
     def similares(self, producto: dict, limite: int = 8):
         """Pares de la misma marca o categoría, excluyendo el propio."""
-        servicio, con = _conexion()
+        con = self.conexion.conectar()
         try:
             campos_sim = (
                 "p.id, p.nombre, p.colorway, p.precio, p.release_year,"
@@ -246,11 +245,11 @@ class Catalogo:
                 similares.append(par)
             return similares
         finally:
-            _cerrar(servicio)
+            self.conexion.desconectar()
 
     def materiales(self):
         """Materiales usados en el catálogo, con conteo."""
-        servicio, con = _conexion()
+        con = self.conexion.conectar()
         try:
             return con.execute(
                 "SELECT ma.nombre, count(*) FROM producto_material pm"
@@ -258,11 +257,11 @@ class Catalogo:
                 " GROUP BY 1 ORDER BY 2 DESC"
             ).fetchall()
         finally:
-            _cerrar(servicio)
+            self.conexion.desconectar()
 
     def generos(self):
         """Géneros con conteo de pares."""
-        servicio, con = _conexion()
+        con = self.conexion.conectar()
         try:
             return con.execute(
                 "SELECT g.nombre, count(*) FROM producto p"
@@ -270,11 +269,11 @@ class Catalogo:
                 " GROUP BY 1 ORDER BY 2 DESC"
             ).fetchall()
         finally:
-            _cerrar(servicio)
+            self.conexion.desconectar()
 
     def colores(self):
         """Colores usados en el catálogo, con su hex (para las muestras)."""
-        servicio, con = _conexion()
+        con = self.conexion.conectar()
         try:
             return con.execute(
                 "SELECT c.nombre, c.hex, count(*) FROM producto_color pc"
@@ -282,7 +281,7 @@ class Catalogo:
                 " GROUP BY 1, 2 ORDER BY 3 DESC"
             ).fetchall()
         finally:
-            _cerrar(servicio)
+            self.conexion.desconectar()
 
     # ── datos para home y facetas ──────────────────────────────────────
 
@@ -293,7 +292,7 @@ class Catalogo:
         con imagen más reciente. La vista se queda con las 8 primeras cuya
         imagen exista realmente en disco.
         """
-        servicio, con = _conexion()
+        con = self.conexion.conectar()
         try:
             filas = con.execute(
                 """
@@ -327,7 +326,7 @@ class Catalogo:
             ).fetchall()
             return [self._a_producto(f) for f in filas]
         finally:
-            _cerrar(servicio)
+            self.conexion.desconectar()
 
     def categorias_portada(self, limite: int = 5):
         """Categorías con más pares, con fotos de ejemplo (las más recientes).
@@ -335,7 +334,7 @@ class Catalogo:
         Devuelve dicts {nombre, pares, ejemplos}: hasta 3 nombres de archivo
         de imagen por categoría; la vista usa la primera que exista en disco.
         """
-        servicio, con = _conexion()
+        con = self.conexion.conectar()
         try:
             filas = con.execute(
                 """
@@ -364,19 +363,19 @@ class Catalogo:
                 for f in filas
             ]
         finally:
-            _cerrar(servicio)
+            self.conexion.desconectar()
 
     def total(self):
         """Número total de pares del catálogo."""
-        servicio, con = _conexion()
+        con = self.conexion.conectar()
         try:
             return con.execute("SELECT count(*) FROM producto").fetchone()[0]
         finally:
-            _cerrar(servicio)
+            self.conexion.desconectar()
 
     def facetas(self):
         """Marcas y categorías con al menos un producto (para los filtros)."""
-        servicio, con = _conexion()
+        con = self.conexion.conectar()
         try:
             marcas = con.execute(
                 "SELECT m.nombre, count(*) FROM producto p"
@@ -391,7 +390,7 @@ class Catalogo:
             total = con.execute("SELECT count(*) FROM producto").fetchone()[0]
             return marcas, categorias, total
         finally:
-            _cerrar(servicio)
+            self.conexion.desconectar()
 
     # ── helpers ────────────────────────────────────────────────────────
 
