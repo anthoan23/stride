@@ -9,12 +9,15 @@ services:
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      DATA_DIR: /app/data
     # Desarrollo: el código vive en el host (los edits entran al instante)
     # y gunicorn --reload reinicia el worker al detectar cambios en .py.
     # Las dependencias sí viven en la imagen: si cambian, `make up` reconstruye.
     volumes:
       - ./backend/app:/app/app
       - ./backend/wsgi.py:/app/wsgi.py
+      # Las imágenes del catálogo (data/images) sirven desde el host.
+      - ./data:/app/data
     command: gunicorn --reload --bind 0.0.0.0:8000 wsgi:app
     depends_on:
       db:
@@ -31,8 +34,8 @@ services:
       - "5432:5432"
     volumes:
       - dbdata:/var/lib/postgresql/data
-      # Se ejecuta solo en el primer arranque del volumen de datos.
-      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01_marca.sql:ro
+      # Esquema + semillas se ejecutan en el primer arranque del volumen.
+      - ./backend/db:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
